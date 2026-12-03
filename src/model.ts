@@ -31,6 +31,11 @@ export interface BusinessProcessTool<S, P = any> {
   description: string;
   /** Defines and validates params. Every arg should be described, with units. */
   schema: Schema<P>;
+  /**
+   * JSON Schema of the params, shown to the LLM (step 3). If omitted, `schema` is handed to the
+   * model as is, which works when it is a zod schema.
+   */
+  jsonSchema?: Record<string, unknown>;
   fn: (params: P, prevState: Readonly<S>) => Promise<ToolResult<S>>;
   /** Tool-specific guardrails (steps 4.1 and 4.3). */
   preTool?: (params: P, state: Readonly<S>) => Promise<GuardrailVerdict>;
@@ -39,6 +44,13 @@ export interface BusinessProcessTool<S, P = any> {
   timeoutMs?: number;
   /** Undo, kept as its own function; never run implicitly. */
   compensate?: (params: P, state: Readonly<S>) => Promise<ToolResult<S>>;
+}
+
+/** A tool as handed to the model: `schema` is a JSON Schema object or a zod schema. */
+export interface ModelToolSpec {
+    name: string;
+    description: string;
+    schema: unknown;
 }
 
 /** Control flow tools, provided by the wrapper. They change hats and the quest checklist. */
@@ -76,11 +88,20 @@ export interface Quest<S> {
 // Guardrails
 // ---------------------------------------------------------------------------
 
-/** `ask` is the human-in-the-loop tiebreaker (pauses the run until resumed). */
+/** `ask` is the hgive me explanation about const LoopState = Annotation.Root({​uman-in-the-loop tiebreaker (pauses the run until resumed). */
 export type GuardrailVerdict =
   | { verdict: "allow" }
   | { verdict: "reject"; reason: string } // breaks the run with the rejecting step and reason
   | { verdict: "ask"; reason: string };
+
+/** What the human answers when a guardrail returns `ask`; passed back when resuming the run. */
+export type HumanDecision = { approved: boolean; reason?: string };
+
+/** Why a run stopped early: the step that stopped it (e.g. "query") and the reason. */
+export interface RunHalt {
+  step: string;
+  reason: string;
+}
 
 export interface Guardrails<S> {
   /** 1.2 Should we handle this request at all? */
@@ -100,6 +121,8 @@ export interface Guardrails<S> {
 // ---------------------------------------------------------------------------
 
 export type ToolCall = {
+  /** The LLM's tool call id, used to answer the call with its result. */
+  id?: string;
   name: string;
   args: unknown;
 }
