@@ -1,0 +1,38 @@
+{
+  "package.json": {
+    "mtime": 1796315266.6404853,
+    "seen": 1796315692.368844,
+    "ast_hash": "0181124fcecd64e8d0eba85ce5c10e84",
+    "semantic_hash": ""
+  },
+  "src/greet.test.ts": {
+    "mtime": 1796315258.0295541,
+    "seen": 1796315692.368848,
+    "ast_hash": "b9410692c01c61ee9d098dd924a802a6",
+    "semantic_hash": ""
+  },
+  "src/greet.ts": {
+    "mtime": 1796318165.3334978,
+    "seen": 1796318195.0665634,
+    "ast_hash": "139b1d98b14ca8c28a84f694e47697c0",
+    "semantic_hash": ""
+  },
+  "src/index.ts": {
+    "mtime": 1796318190.5657318,
+    "seen": 1796318195.0665646,
+    "ast_hash": "07fb142b92b8cc6222aeac3cfe110441",
+    "semantic_hash": ""
+  },
+  "src/model.ts": {
+    "mtime": 1796318161.316334,
+    "seen": 1796318195.0665655,
+    "ast_hash": "028b92799bf6fad8ea49b32fae7fd5cb",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1796315257.8529577,
+    "seen": 1796315692.3688524,
+    "ast_hash": "40d5d1108e564deafbbe179f6363ed32",
+    "semantic_hash": ""
+  }
+}
