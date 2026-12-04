@@ -78,6 +78,7 @@ export async function llm<S>(ctx: NodeContext<S>, state: LoopState<S>): Promise<
     let reply: ModelReply;
     try {
         reply = (await bound.invoke([system, ...state.messages])) as ModelReply;
+        console.log("REPLY", reply)
     } catch (err) {
         return { halt: { step: "llm", reason: `Model call failed: ${errorText(err)}` } };
     }

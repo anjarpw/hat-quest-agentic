@@ -216,9 +216,15 @@
     "semantic_hash": ""
   },
   "src/demo/index.ts": {
-    "mtime": 1796410189.303923,
-    "seen": 1796410230.714212,
-    "ast_hash": "42e49c92708fcda02dbc80e6cec97cdc",
+    "mtime": 1796410572.219423,
+    "seen": 1796412873.2441866,
+    "ast_hash": "e004f4a62debbf4976ea2bec43f87071",
+    "semantic_hash": ""
+  },
+  "src/demo/textToolCalls.ts": {
+    "mtime": 1796410533.4859312,
+    "seen": 1796412873.2441938,
+    "ast_hash": "c12d770d6449fb7a55e0b87855719e96",
     "semantic_hash": ""
   }
 }
