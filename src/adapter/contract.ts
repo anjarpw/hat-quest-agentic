@@ -1,17 +1,14 @@
 import type { InvokedCall, Memory, RunHalt } from "../model.js"
 
 export interface Runner<S> {
-    /**
-     * Starts a run for the query. Streaming starts on the next microtask, so set `onStream`
-     * on the returned handle right away to receive every change. `promise` settles when the run ends.
-     */
-    run(query: string): RunHandle<S>
+    /** Adds a listener that receives every change of state of every later run. */
+    registerStream(onStreamFn: OnStreamFn<S>): void
+
+    /** Runs the agent for the query; changes go to the registered listeners. Settles when the run ends. */
+    run(query: string): Promise<void>
 }
 
-export interface RunHandle<S> {
-    promise: Promise<void>
-    onStream: ((data: FlowChangeUpdate<S>) => void)
-}
+export type OnStreamFn<S> = (data: FlowChangeUpdate<S>) => void
 
 export type StateChanges<T> =
     | {
@@ -46,4 +43,7 @@ export type FlowChangeUpdate<S> = Partial<{
     activeTools: StateChanges<string[]>
     context: StateChanges<string[]>
     calls: StateChanges<InvokedCall[]>
+    /** Model turns taken; streamed as an `increment` when a turn starts. */
+    steps: StateChanges<number>
+    response: StateChanges<string>
 }>

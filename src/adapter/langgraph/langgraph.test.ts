@@ -473,6 +473,27 @@ test("step 4.1 (preInvocation): ask pauses, approval runs the tool without repea
     assert.equal(toolMessages(seen.inputs[1]!)[0]!.content, 'Succeeded: {"n":6}');
 });
 
+test("step 4.3 (postInvocation): ask pauses after the tool ran, approval merges without running it again", async () => {
+    const { model } = fakeModel(picks({ name: "set", args: { n: 7 } }));
+    let runs = 0;
+    const graph = generateLangraphProcess(
+        makeToolConfig([biz("set", async (p: any) => (runs++, { status: "patch", value: { n: p.n } }))], {
+            guardrails: { postInvocation: async () => ({ verdict: "ask", reason: "Check result" }) },
+        }),
+        { checkpointer: new MemorySaver(), model },
+    );
+    const cfg = { configurable: { thread_id: "post-ask" } };
+    const paused = await graph.invoke({ query: "go" }, cfg);
+    assert.equal((paused as any).__interrupt__[0].value.step, "postInvocation");
+    assert.equal(runs, 1);
+
+    const out = await graph.invoke(new Command({ resume: { approved: true } }), cfg);
+    assert.equal(out.halt, null);
+    assert.deepEqual(out.data, { n: 7 });
+    assert.equal(runs, 1);
+    assert.deepEqual(out.results, []);
+});
+
 test("step 4.4: remember adds to memory and retrieve reads old and new notes", async () => {
     const out = await runTurn(
         makeToolConfig([]),
@@ -543,6 +564,17 @@ test("step 5: the loop repeats until the model answers in plain text", async () 
     assert.equal(out.steps, 3);
     assert.equal(seen.inputs.length, 3);
     assert.equal(toolMessages(out.messages).length, 2);
+});
+
+test("step 5: a long run is not cut off by LangGraph's default recursion limit", async () => {
+    // 10 turns, each with one schema retry: well past LangGraph's default of 25 supersteps.
+    const turns = Array.from({ length: 10 }, () => [picks({ name: "nope" }), picks({ name: "set" })]).flat();
+    const { model, seen } = fakeModel(...turns, new AIMessage("finished"));
+    const out = await generateLangraphProcess(makeToolConfig([noop()], { limits: { maxSteps: 11 } }), { model }).invoke({ query: "go" });
+    assert.equal(out.halt, null);
+    assert.equal(out.response, "finished");
+    assert.equal(out.steps, 11);
+    assert.equal(seen.inputs.length, 21);
 });
 
 test("step 5: maxSteps halts with step limit", async () => {
@@ -634,28 +666,53 @@ test("step 6: a halted run skips the output guardrail and returns an empty respo
 });
 
 // ---------------------------------------------------------------------------
-// Runner contract
+// Runner: run() streams each change of state to the registered listeners.
 // ---------------------------------------------------------------------------
 
-test("run: streams state changes and settles when the run ends", async () => {
+const collect = (process: LangraphProcess<{ n: number }>) => {
     const updates: FlowChangeUpdate<{ n: number }>[] = [];
-    const handle = new LangraphProcess(makeConfig(), { model: answers() }).run("hi");
-    handle.onStream = (u) => updates.push(u);
-    await handle.promise;
+    process.registerStream((u) => updates.push(u));
+    return updates;
+};
+
+test("Runner: run streams steps and response changes, then resolves", async () => {
+    const process = new LangraphProcess(makeConfig(), { model: answers("hello") });
+    const updates = collect(process);
+    await process.run("hi");
 
     assert.ok(updates.length > 0);
-    // The first snapshot reports the initial state.
-    assert.deepEqual(updates[0]!.data, { type: "before-after", before: undefined, after: { n: 0 } });
-    // No halt was ever reported for a successful run.
-    assert.ok(updates.every((u) => !u.halt || u.halt.type !== "before-after" || u.halt.after === undefined));
+    assert.ok(updates.every((u) => Object.keys(u).length > 0), "no empty updates");
+    assert.ok(updates.some((u) => u.steps?.type === "increment"), "a step is counted");
+    const response = updates.map((u) => u.response).filter((r) => r !== undefined).at(-1);
+    assert.ok(response, "the response is streamed");
+    const text = response.type === "append-string" ? response.appendedString : response.type === "before-after" ? response.after : undefined;
+    assert.equal(text, "hello");
+    assert.ok(updates.some((u) => u.activeTools?.type === "array-in-out" || u.data !== undefined));
 });
 
-test("run: a halt is streamed as a change", async () => {
-    const updates: FlowChangeUpdate<{ n: number }>[] = [];
-    const handle = new LangraphProcess(makeConfig(async () => ({ verdict: "deny", reason: "no" })), { model: answers() }).run("hi");
-    handle.onStream = (u) => updates.push(u);
-    await handle.promise;
+test("Runner: every listener receives the same updates", async () => {
+    const process = new LangraphProcess(makeConfig(), { model: answers() });
+    const a = collect(process);
+    const b = collect(process);
+    await process.run("hi");
+    assert.ok(a.length > 0);
+    assert.deepEqual(a, b);
+});
 
-    const halt = updates.map((u) => u.halt).find((h) => h?.type === "before-after" && h.after);
-    assert.equal(halt?.type === "before-after" && halt.after?.step, "query");
+test("Runner: a halted run streams the halt", async () => {
+    const process = new LangraphProcess(makeConfig(), { model: answers() });
+    const updates = collect(process);
+    await process.run("   ");
+    const halt = updates.find((u) => u.halt)?.halt;
+    assert.deepEqual(halt, { type: "before-after", before: undefined, after: { step: "query", reason: "Query is empty" } });
+});
+
+test("Runner: runs with a checkpointer get their own thread", async () => {
+    const process = new LangraphProcess(makeConfig(), { model: fakeModel(new AIMessage("one"), new AIMessage("two")).model, checkpointer: new MemorySaver() });
+    const updates = collect(process);
+    await process.run("first");
+    const firstCount = updates.length;
+    await process.run("second");
+    // A fresh thread starts from empty state, so the second run streams its steps again.
+    assert.ok(updates.slice(firstCount).some((u) => u.steps !== undefined));
 });
