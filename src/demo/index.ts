@@ -9,14 +9,17 @@
 import { ChatOllama } from "@langchain/ollama";
 import type { BaseMessage } from "@langchain/core/messages";
 import { LangraphProcess } from "../adapter/langgraph/langgraph.js";
+import type { ToolCallingModel } from "../adapter/langgraph/types.js";
+import { withTextToolCalls } from "./textToolCalls.js";
 import { familyMartConfig } from "./config.js";
 import { exampleItems, Mart, type LogEntry } from "./mart.js";
 
-const model = new ChatOllama({
+// qwen2.5-coder:3b writes its tool calls as JSON text rather than native tool calls: turn them back.
+const model = withTextToolCalls(new ChatOllama({
     model: process.env.OLLAMA_MODEL ?? "qwen2.5-coder:3b",
     baseUrl: process.env.OLLAMA_URL ?? "http://localhost:11434",
     temperature: 0,
-});
+}) as unknown as ToolCallingModel);
 
 const mart = new Mart(exampleItems());
 const config = { ...familyMartConfig(mart), limits: { maxSteps: Number(process.env.MAX_STEPS ?? 40) } };
