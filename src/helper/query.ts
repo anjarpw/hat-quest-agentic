@@ -16,5 +16,6 @@ export async function handleQuery<S>(
     const trimmed = query.trim();
     if (!trimmed) return { step: "query", reason: "Query is empty" };
     const guard = config.guardrails?.query;
-    return runGuardrail("query", trimmed, guard && (() => guard(trimmed)), onAskHumanNeeded);
+    if (!guard) return null;
+    return runGuardrail("query", trimmed, () => guard(trimmed), onAskHumanNeeded);
 }

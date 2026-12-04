@@ -1,4 +1,13 @@
-import type { AgentConfig, ModelToolSpec } from "../model.js";
+import type { AgentConfig, BusinessProcessTool, ModelToolSpec } from "../model.js";
+
+/** Names of the control flow tools offered on every turn (see `createControlFlowSpecs`). */
+const CONTROL_FLOW_NAMES: ReadonlySet<string> = new Set(["changeHats", "markQuestAsComplete", "remember", "retrieve"]);
+
+/** The business tool behind a call name, or undefined for a control flow call or an unknown name. */
+export function businessTool<S>(config: Pick<AgentConfig<S>, "tools">, name: string): BusinessProcessTool<S> | undefined {
+    if (CONTROL_FLOW_NAMES.has(name) || !Object.hasOwn(config.tools, name)) return undefined;
+    return config.tools[name];
+}
 
 const isStringList = (x: unknown): x is string[] =>
     Array.isArray(x) && x.length > 0 && x.every((k) => typeof k === "string");
@@ -12,6 +21,15 @@ const isStringList = (x: unknown): x is string[] =>
 export function createControlFlowSpecs<S>(config: Pick<AgentConfig<S>, "hats" | "quests">): ModelToolSpec[] {
     const hatNames = Object.keys(config.hats);
     const questNames = Object.keys(config.quests);
+    const questSpec: ModelToolSpec[] = questNames.length === 0 ? [] : [{
+        name: "markQuestAsComplete",
+        description: "Propose that a quest is done. It is checked against the quest's definition of done.",
+        schema: {
+            type: "object",
+            properties: { quest: { type: "string", enum: questNames, description: "Quest to mark complete" } },
+            required: ["quest"],
+        },
+    }];
     return [
         {
             name: "changeHats",
@@ -22,17 +40,7 @@ export function createControlFlowSpecs<S>(config: Pick<AgentConfig<S>, "hats" | 
                 required: ["hats"],
             },
         },
-        ...(questNames.length
-            ? [{
-                name: "markQuestAsComplete",
-                description: "Propose that a quest is done. It is checked against the quest's definition of done.",
-                schema: {
-                    type: "object",
-                    properties: { quest: { type: "string", enum: questNames, description: "Quest to mark complete" } },
-                    required: ["quest"],
-                },
-            }]
-            : []),
+        ...questSpec,
         {
             name: "remember",
             description: "Store a note for later in this session, filed under one or more keywords.",

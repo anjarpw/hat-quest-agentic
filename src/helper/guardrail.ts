@@ -1,4 +1,5 @@
-import type { GuardrailVerdict, HumanDecision, RunHalt } from "../model.js";
+import type { AgentConfig, GuardrailVerdict, HumanDecision, InvokedCall, RunHalt, ToolResult } from "../model.js";
+import { businessTool } from "./controlFlow.js";
 import { errorText } from "./error.js";
 
 /** What is shown to the human when a guardrail answers `ask`. Answer with a `HumanDecision`. */
@@ -14,7 +15,7 @@ export type AskHuman = (payload: GuardrailInterrupt) => HumanDecision | undefine
 
 /**
  * Runs one guardrail and turns its verdict into a halt (or null to carry on).
- * - missing guardrail: allow
+ * Callers skip this when no guardrail is configured (that means allow).
  * - throws: reject (fail closed)
  * - ask: hands the question to `ask`; carries on only if the human approves
  * - unknown verdict: reject
@@ -24,10 +25,9 @@ export type AskHuman = (payload: GuardrailInterrupt) => HumanDecision | undefine
 export async function runGuardrail<T>(
     step: string,
     subject: T,
-    check: (() => Promise<GuardrailVerdict>) | undefined,
+    check: (() => Promise<GuardrailVerdict>),
     ask: AskHuman,
 ): Promise<RunHalt | null> {
-    if (!check) return null;
 
     let verdict: GuardrailVerdict;
     try {
@@ -49,4 +49,60 @@ export async function runGuardrail<T>(
         default:
             return { step, reason: `Unknown guardrail verdict: ${JSON.stringify(verdict)}` };
     }
+}
+
+/**
+ * Runs the pre guardrails for every call, one call at a time: the tool's `preTool` (business tools only),
+ * then the global `preInvocation` (every call, control flow included, e.g. a hat change).
+ * Returns the first halt, or null if every call may run.
+ */
+export async function checkCallsBeforeInvocation<S>(
+    config: Pick<AgentConfig<S>, "tools" | "guardrails">,
+    calls: InvokedCall[],
+    data: S,
+    ask: AskHuman,
+): Promise<RunHalt | null> {
+    const guards = config.guardrails ?? {};
+    for (const call of calls) {
+        const tool = businessTool(config, call.name);
+        if (tool?.preTool) {
+            const halt = await runGuardrail("preTool", call, () => tool.preTool!(call.args, data), ask);
+            if (halt) return halt;
+        }
+        if (guards.preInvocation) {
+            const halt = await runGuardrail("preInvocation", call, () => guards.preInvocation!(call, data), ask);
+            if (halt) return halt;
+        }
+    }
+    return null;
+}
+
+/**
+ * Runs the post guardrails (tool's `postTool`, then global `postInvocation`) on every business tool result,
+ * one call at a time. `results` lines up with `calls` by index, as `invokeCalls` returns it.
+ * Returns the first halt, or null if every result may be merged. Control flow calls are skipped.
+ */
+export async function checkCallsAfterInvocation<S>(
+    config: Pick<AgentConfig<S>, "tools" | "guardrails">,
+    calls: InvokedCall[],
+    results: (ToolResult<S> | undefined)[],
+    data: S,
+    ask: AskHuman,
+): Promise<RunHalt | null> {
+    const guards = config.guardrails ?? {};
+    for (const [i, call] of calls.entries()) {
+        const tool = businessTool(config, call.name);
+        const result = results[i];
+        if (!tool || !result) continue;
+        const subject = { call, result };
+        if (tool.postTool) {
+            const halt = await runGuardrail("postTool", subject, () => tool.postTool!(result, data), ask);
+            if (halt) return halt;
+        }
+        if (guards.postInvocation) {
+            const halt = await runGuardrail("postInvocation", subject, () => guards.postInvocation!(call, result, data), ask);
+            if (halt) return halt;
+        }
+    }
+    return null;
 }

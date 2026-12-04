@@ -32,7 +32,8 @@ export async function ensureHats<S>(
     const next = [...new Set(requestedHats)];
 
     const guard = config.guardrails?.hat;
-    const halt = await runGuardrail("hat", next, guard && (() => guard(next, currentState)), onAskHumanNeeded);
+    if (!guard) return { validHats: next, halt: null };
+    const halt = await runGuardrail("hat", next, () => guard(next, currentState), onAskHumanNeeded);
     if (halt) return { validHats: currentHats, halt };
     return { validHats: next, halt: null };
 }

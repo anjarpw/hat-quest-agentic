@@ -8,10 +8,6 @@ const noAsk = () => {
     throw new Error("ask should not be called");
 };
 
-test("runGuardrail allows when there is no guardrail", async () => {
-    assert.equal(await runGuardrail("query", "hi", undefined, noAsk), null);
-});
-
 test("runGuardrail allows on an allow verdict", async () => {
     assert.equal(await runGuardrail("query", "hi", verdict({ verdict: "allow" }), noAsk), null);
 });

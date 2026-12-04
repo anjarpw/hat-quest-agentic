@@ -24,7 +24,7 @@ export interface CheckedCall {
  * - changeHats must be called alone
  * - malformed calls come back with an error
  */
-export function checkCalls<S>(
+export function checkCallsEligibility<S>(
     config: Pick<AgentConfig<S>, "hats" | "quests" | "tools">,
     activeTools: readonly string[],
     reply: ToolCallReply,

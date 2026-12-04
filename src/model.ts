@@ -88,7 +88,7 @@ export interface Quest<S> {
 // Guardrails
 // ---------------------------------------------------------------------------
 
-/** `ask` is the hgive me explanation about const LoopState = Annotation.Root({​uman-in-the-loop tiebreaker (pauses the run until resumed). */
+/** `ask` is the human-in-the-loop tiebreaker (pauses the run until resumed). */
 export type GuardrailVerdict =
   | { verdict: "allow" }
   | { verdict: "reject"; reason: string } // breaks the run with the rejecting step and reason

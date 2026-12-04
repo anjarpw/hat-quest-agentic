@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AgentConfig } from "../model.js";
-import { checkCalls } from "./call.js";
+import { checkCallsEligibility } from "./call.js";
 
 type S = Record<string, never>;
 const payTool = {
@@ -19,8 +19,8 @@ const config: Pick<AgentConfig<S>, "hats" | "quests" | "tools"> = {
     tools: { pay: payTool, refund: payTool },
 };
 
-test("checkCalls parses args of active business tools and checks control flow", () => {
-    const checked = checkCalls(config, ["pay"], {
+test("checkCallsEligibility parses args of active business tools and checks control flow", () => {
+    const checked = checkCallsEligibility(config, ["pay"], {
         tool_calls: [
             { id: "a", name: "pay", args: { amount: 3, extra: 1 } },
             { name: "markQuestAsComplete", args: { quest: "order" } },
@@ -32,8 +32,8 @@ test("checkCalls parses args of active business tools and checks control flow", 
     ]);
 });
 
-test("checkCalls rejects inactive, unknown and invalid calls", () => {
-    const checked = checkCalls(config, ["pay"], {
+test("checkCallsEligibility rejects inactive, unknown and invalid calls", () => {
+    const checked = checkCallsEligibility(config, ["pay"], {
         tool_calls: [
             { id: "a", name: "refund", args: { amount: 1 } },
             { id: "b", name: "fly", args: {} },
@@ -49,9 +49,9 @@ test("checkCalls rejects inactive, unknown and invalid calls", () => {
     ]);
 });
 
-test("checkCalls requires changeHats to be called alone", () => {
-    assert.equal(checkCalls(config, [], { tool_calls: [{ id: "a", name: "changeHats", args: { hats: ["cook"] } }] })[0]!.error, undefined);
-    const checked = checkCalls(config, ["pay"], {
+test("checkCallsEligibility requires changeHats to be called alone", () => {
+    assert.equal(checkCallsEligibility(config, [], { tool_calls: [{ id: "a", name: "changeHats", args: { hats: ["cook"] } }] })[0]!.error, undefined);
+    const checked = checkCallsEligibility(config, ["pay"], {
         tool_calls: [
             { id: "a", name: "changeHats", args: { hats: ["cook"] } },
             { id: "b", name: "pay", args: { amount: 1 } },
@@ -61,8 +61,8 @@ test("checkCalls requires changeHats to be called alone", () => {
     assert.equal(checked[1]!.error, undefined);
 });
 
-test("checkCalls reports malformed calls", () => {
-    assert.deepEqual(checkCalls(config, [], { invalid_tool_calls: [{ id: "x", name: "pay", error: "bad json" }, {}] }), [
+test("checkCallsEligibility reports malformed calls", () => {
+    assert.deepEqual(checkCallsEligibility(config, [], { invalid_tool_calls: [{ id: "x", name: "pay", error: "bad json" }, {}] }), [
         { id: "x", name: "pay", args: undefined, error: "Malformed call: bad json" },
         { id: "invalid_1", name: "unknown", args: undefined, error: "Malformed call: could not parse arguments" },
     ]);

@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AIMessage, type BaseMessage, ToolMessage } from "@langchain/core/messages";
 import { Command, MemorySaver } from "@langchain/langgraph";
-import type { ModelToolSpec } from "../model.js";
-import { generateLangraphProcess, type ToolCallingModel } from "./langgraph.js";
-import type { AgentConfig, BusinessProcessTool, GuardrailVerdict } from "../model.js";
+import type { ModelToolSpec } from "../../model.js";
+import { generateLangraphProcess, LangraphProcess, type ToolCallingModel } from "./langgraph.js";
+import type { FlowChangeUpdate } from "../contract.js";
+import type { AgentConfig, BusinessProcessTool, GuardrailVerdict } from "../../model.js";
 
 // ---------------------------------------------------------------------------
 // Fake model: returns scripted replies in order (an Error is thrown instead).
@@ -630,4 +631,31 @@ test("step 6: a halted run skips the output guardrail and returns an empty respo
     assert.deepEqual(out.halt, { step: "query", reason: "No" });
     assert.equal(out.response, "");
     assert.equal(called, false);
+});
+
+// ---------------------------------------------------------------------------
+// Runner contract
+// ---------------------------------------------------------------------------
+
+test("run: streams state changes and settles when the run ends", async () => {
+    const updates: FlowChangeUpdate<{ n: number }>[] = [];
+    const handle = new LangraphProcess(makeConfig(), { model: answers() }).run("hi");
+    handle.onStream = (u) => updates.push(u);
+    await handle.promise;
+
+    assert.ok(updates.length > 0);
+    // The first snapshot reports the initial state.
+    assert.deepEqual(updates[0]!.data, { type: "before-after", before: undefined, after: { n: 0 } });
+    // No halt was ever reported for a successful run.
+    assert.ok(updates.every((u) => !u.halt || u.halt.type !== "before-after" || u.halt.after === undefined));
+});
+
+test("run: a halt is streamed as a change", async () => {
+    const updates: FlowChangeUpdate<{ n: number }>[] = [];
+    const handle = new LangraphProcess(makeConfig(async () => ({ verdict: "deny", reason: "no" })), { model: answers() }).run("hi");
+    handle.onStream = (u) => updates.push(u);
+    await handle.promise;
+
+    const halt = updates.map((u) => u.halt).find((h) => h?.type === "before-after" && h.after);
+    assert.equal(halt?.type === "before-after" && halt.after?.step, "query");
 });
