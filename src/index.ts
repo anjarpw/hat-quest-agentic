@@ -1,6 +1,7 @@
 import type { AgentConfig, Schema } from "./model.js";
 
 export type * from "./model.js";
+export { Config, type ToolSpec, type HatSpec, type QuestSpec } from "./helper/builder.js";
 
 /** Session state for the Indomart cashier example. */
 interface OrderState {

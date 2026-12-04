@@ -1,0 +1,242 @@
+// The FamilyMart cashier demo: one stateful class, see README.md.
+// Every method is async, checks that it is allowed, appends one entry to the activity log, and throws
+// (logging nothing) when it is not allowed. Only `scanItem` and `closeSale` change anything else.
+
+export type ItemType = "coffee" | "food" | "other";
+
+export interface Item {
+    sku: string;
+    /** How many the mart has in stock. */
+    quantity: number;
+    /** Price of one, in rupiah. */
+    price: number;
+    type: ItemType;
+}
+
+export interface BasketLine {
+    sku: string;
+    quantity: number;
+}
+
+export type LogEntry =
+    | { action: "scanItem"; sku: string; quantity: number }
+    | { action: "placeCup" | "brewCoffee" | "sealLid"; sku: string }
+    | { action: "unwrapFood" | "reheatFood" | "addCutlery"; sku: string }
+    | { action: "showTotal"; total: number }
+    | { action: "receiveCash"; amount: number }
+    | { action: "giveChange"; change: number }
+    | { action: "payByQris" | "tapCard"; amount: number }
+    | { action: "printReceipt" | "bagItems" | "closeSale" };
+
+export type Action = LogEntry["action"];
+
+/** The plain object the mart keeps. */
+export interface MartState {
+    items: Item[];
+    basket: BasketLine[];
+    activityLog: LogEntry[];
+}
+
+/** Preparation steps for one unit, in order, by item type. */
+export const PREPARATION: Record<ItemType, readonly Action[]> = {
+    coffee: ["placeCup", "brewCoffee", "sealLid"],
+    food: ["unwrapFood", "reheatFood", "addCutlery"],
+    other: [],
+};
+
+// ---- Reading the state (pure, so quests and contexts can use them too) ----
+
+/** Log entries of the current sale: everything after the last `closeSale`. */
+export function currentSale(state: Readonly<MartState>): LogEntry[] {
+    const log = state.activityLog;
+    let i = log.length;
+    while (i > 0 && log[i - 1]!.action !== "closeSale") i--;
+    return log.slice(i);
+}
+
+const find = <T>(entries: LogEntry[], action: Action): T | undefined =>
+    entries.find((e) => e.action === action) as T | undefined;
+
+const did = (entries: LogEntry[], action: Action): boolean => entries.some((e) => e.action === action);
+
+/** How many times `action` was done on `sku` in the current sale. */
+const stepCount = (entries: LogEntry[], action: Action, sku: string): number =>
+    entries.filter((e) => e.action === action && "sku" in e && e.sku === sku).length;
+
+export const itemOf = (state: Readonly<MartState>, sku: string): Item | undefined =>
+    state.items.find((i) => i.sku === sku);
+
+export const basketQuantity = (state: Readonly<MartState>, sku: string): number =>
+    state.basket.find((l) => l.sku === sku)?.quantity ?? 0;
+
+/** The basket's total: each line's price × quantity, added up. */
+export const basketTotal = (state: Readonly<MartState>): number =>
+    state.basket.reduce((sum, l) => sum + (itemOf(state, l.sku)?.price ?? 0) * l.quantity, 0);
+
+/** True when every unit of the SKU's basket quantity has been through its last preparation step. */
+export function isReady(state: Readonly<MartState>, sku: string): boolean {
+    const steps = PREPARATION[itemOf(state, sku)?.type ?? "other"];
+    const last = steps[steps.length - 1];
+    return !last || stepCount(currentSale(state), last, sku) >= basketQuantity(state, sku);
+}
+
+/** Basket SKUs that still need preparing. */
+export const pendingPreparation = (state: Readonly<MartState>): string[] =>
+    state.basket.filter((l) => !isReady(state, l.sku)).map((l) => l.sku);
+
+/** How far the current sale's payment has got. */
+export function paymentProgress(state: Readonly<MartState>) {
+    const sale = currentSale(state);
+    const total = find<{ total: number }>(sale, "showTotal")?.total;
+    const cash = find<{ amount: number }>(sale, "receiveCash")?.amount;
+    return {
+        totalShown: total !== undefined,
+        total: total ?? 0,
+        cash,
+        paid: cash !== undefined || did(sale, "payByQris") || did(sale, "tapCard"),
+        changeDue: cash !== undefined && total !== undefined ? cash - total : 0,
+        changeGiven: did(sale, "giveChange"),
+        receiptPrinted: did(sale, "printReceipt"),
+        bagged: did(sale, "bagItems"),
+    };
+}
+
+// ---- The class ----
+
+export class Mart {
+    readonly state: MartState;
+
+    constructor(items: Item[]) {
+        this.state = { items: items.map((i) => ({ ...i })), basket: [], activityLog: [] };
+    }
+
+    /** A deep copy of the state, safe to hand out. */
+    snapshot(): MartState {
+        return structuredClone(this.state);
+    }
+
+    private log(entry: LogEntry): void {
+        this.state.activityLog.push(entry);
+    }
+
+    // Scanning
+
+    async scanItem(sku: string, quantity = 1): Promise<void> {
+        const item = itemOf(this.state, sku);
+        if (!item) throw new Error(`Unknown SKU ${sku}`);
+        if (!Number.isInteger(quantity) || quantity < 1) throw new Error(`Quantity must be a whole number of at least 1, got ${quantity}`);
+        if (paymentProgress(this.state).totalShown) throw new Error("Payment has started: no more scanning for this sale");
+        const inBasket = basketQuantity(this.state, sku);
+        if (inBasket + quantity > item.quantity) {
+            throw new Error(`Only ${item.quantity} ${sku} in stock; the basket already has ${inBasket}`);
+        }
+
+        const line = this.state.basket.find((l) => l.sku === sku);
+        if (line) line.quantity += quantity;
+        else this.state.basket.push({ sku, quantity });
+        this.log({ action: "scanItem", sku, quantity });
+    }
+
+    // Preparation: one unit per call
+
+    async placeCup(sku: string): Promise<void> { this.prepare("coffee", "placeCup", sku); }
+    async brewCoffee(sku: string): Promise<void> { this.prepare("coffee", "brewCoffee", sku); }
+    async sealLid(sku: string): Promise<void> { this.prepare("coffee", "sealLid", sku); }
+
+    async unwrapFood(sku: string): Promise<void> { this.prepare("food", "unwrapFood", sku); }
+    async reheatFood(sku: string): Promise<void> { this.prepare("food", "reheatFood", sku); }
+    async addCutlery(sku: string): Promise<void> { this.prepare("food", "addCutlery", sku); }
+
+    /** A step is allowed while it has been done fewer times than the step before it (the first: than the basket quantity). */
+    private prepare(type: "coffee" | "food", action: Action, sku: string): void {
+        const item = itemOf(this.state, sku);
+        if (!item) throw new Error(`Unknown SKU ${sku}`);
+        if (item.type !== type) throw new Error(`${action} is for ${type} items; ${sku} is ${item.type}`);
+        const quantity = basketQuantity(this.state, sku);
+        if (!quantity) throw new Error(`${sku} is not in the basket`);
+
+        const steps = PREPARATION[type];
+        const index = steps.indexOf(action);
+        const sale = currentSale(this.state);
+        const done = stepCount(sale, action, sku);
+        const previous = steps[index - 1];
+        const allowed = previous ? stepCount(sale, previous, sku) : quantity;
+        if (done >= allowed) {
+            throw new Error(previous
+                ? `${action} ${sku}: needs ${previous} first (${done} of ${allowed} done)`
+                : `${action} ${sku}: all ${quantity} already started`);
+        }
+        this.log({ action, sku } as LogEntry);
+    }
+
+    // Payment
+
+    async showTotal(): Promise<void> {
+        if (paymentProgress(this.state).totalShown) throw new Error("The total has already been shown");
+        if (!this.state.basket.length) throw new Error("The basket is empty");
+        const pending = pendingPreparation(this.state);
+        if (pending.length) throw new Error(`Not ready yet: ${pending.join(", ")}`);
+        this.log({ action: "showTotal", total: basketTotal(this.state) });
+    }
+
+    async receiveCash(amount: number): Promise<void> {
+        const p = this.readyToPay();
+        if (!Number.isInteger(amount) || amount < p.total) throw new Error(`Cash must be at least the total, Rp ${p.total}; got ${amount}`);
+        this.log({ action: "receiveCash", amount });
+    }
+
+    async giveChange(): Promise<void> {
+        const p = paymentProgress(this.state);
+        if (p.cash === undefined) throw new Error("No cash has been received");
+        if (p.changeGiven) throw new Error("Change has already been given");
+        if (p.changeDue <= 0) throw new Error("No change is due");
+        this.log({ action: "giveChange", change: p.changeDue });
+    }
+
+    async payByQris(): Promise<void> {
+        this.log({ action: "payByQris", amount: this.readyToPay().total });
+    }
+
+    async tapCard(): Promise<void> {
+        this.log({ action: "tapCard", amount: this.readyToPay().total });
+    }
+
+    async printReceipt(): Promise<void> {
+        const p = paymentProgress(this.state);
+        if (!p.paid) throw new Error("The total has not been paid");
+        if (p.changeDue > 0 && !p.changeGiven) throw new Error(`Give the change (Rp ${p.changeDue}) first`);
+        if (p.receiptPrinted) throw new Error("The receipt has already been printed");
+        this.log({ action: "printReceipt" });
+    }
+
+    async bagItems(): Promise<void> {
+        const p = paymentProgress(this.state);
+        if (!p.receiptPrinted) throw new Error("Print the receipt first");
+        if (p.bagged) throw new Error("The items are already bagged");
+        this.log({ action: "bagItems" });
+    }
+
+    /** Takes the basket off the stock and empties it: the sale is final. */
+    async closeSale(): Promise<void> {
+        if (!paymentProgress(this.state).bagged) throw new Error("Bag the items first");
+        for (const line of this.state.basket) itemOf(this.state, line.sku)!.quantity -= line.quantity;
+        this.state.basket = [];
+        this.log({ action: "closeSale" });
+    }
+
+    /** Payment can be taken once the total is shown, and only once. */
+    private readyToPay() {
+        const p = paymentProgress(this.state);
+        if (!p.totalShown) throw new Error("Show the total first");
+        if (p.paid) throw new Error("The total has already been paid");
+        return p;
+    }
+}
+
+/** The example stock from README.md. */
+export const exampleItems = (): Item[] => [
+    { sku: "MN-WATER", quantity: 24, price: 4_000, type: "other" },
+    { sku: "SN-CHIPS", quantity: 12, price: 12_000, type: "other" },
+    { sku: "CF-LATTE", quantity: 20, price: 25_000, type: "coffee" },
+    { sku: "FD-BENTO", quantity: 6, price: 35_000, type: "food" },
+];
