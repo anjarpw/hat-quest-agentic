@@ -1,4 +1,3 @@
-import type { InvokedCall, Memory, RunHalt } from "../model.js"
 
 export interface Runner<S> {
     /** Adds a listener that receives every change of state of every later run. */
@@ -38,11 +37,11 @@ export type ArrayOps<U> = {
 export type FlowChangeUpdate<S> = Partial<{
     data: StateChanges<S>
     checklist: StateChanges<Record<string, boolean>>
-    memory: StateChanges<Memory>
-    halt: StateChanges<RunHalt>
+    // memory: StateChanges<Memory>
+    // halt: StateChanges<RunHalt>
     activeTools: StateChanges<string[]>
     context: StateChanges<string[]>
-    calls: StateChanges<InvokedCall[]>
+    // calls: StateChanges<InvokedCall[]>
     /** Model turns taken; streamed as an `increment` when a turn starts. */
     steps: StateChanges<number>
     response: StateChanges<string>
