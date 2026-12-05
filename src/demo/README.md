@@ -1,11 +1,11 @@
-# Demo: the FamilyMart cashier
+# Demo: the FamMart cashier
 
 A small, made-up store for showing how the agent wears a hat, works through quests and calls tools.
 Nothing here talks to a real system.
 
 ## The story
 
-A customer walks up to the FamilyMart counter with a bottle of water and a bag of chips, and asks for
+A customer walks up to the FamMart counter with a bottle of water and a bag of chips, and asks for
 a latte and a chicken bento.
 
 The cashier **scans** the items into the **basket**. Two of the same thing can be scanned twice, or

@@ -1,4 +1,4 @@
-// Runs the FamilyMart demo through the LangGraph runner, on local Ollama models.
+// Runs the FamMart demo through the LangGraph runner, on local Ollama models.
 //
 //   npm run demo
 //

@@ -1,4 +1,4 @@
-// The FamilyMart demo config: every exposed Mart method becomes a tool, worn by three hats
+// The FamMart demo config: every exposed Mart method becomes a tool, worn by three hats
 // (cashier, barista, cooker) and worked through three quests (scan, prepare, pay). See README.md.
 
 import { ConfigComposer, type HatComposer } from "../helper/composer.js";
@@ -232,7 +232,7 @@ const cashier: HatComposer<MartState> = {
     llmModelName: "qwen",
     getBaselineContext: async (state) =>
         [
-            "You are the FamilyMart cashier.",
+            "You are the FamMart cashier.",
             ITEM_LIST,
             CUSTOMER_REQUEST,
             describeBasket(state),
@@ -250,9 +250,9 @@ const barista: HatComposer<MartState> = {
     llmModelName: "llama",
     getBaselineContext: async (state) => {
         const basket = describeBasketToPrepare(state, "coffee");
-        if (!hasUnitsToPrepare(state, "coffee")) return ["You are the FamilyMart barista.", basket].join("\n");
+        if (!hasUnitsToPrepare(state, "coffee")) return ["You are the FamMart barista.", basket].join("\n");
         return [
-            "You are the FamilyMart barista.",
+            "You are the FamMart barista.",
             CUSTOMER_REQUEST,
             basket,
             `Each cup goes through ${PREPARATION.coffee.join(" -> ")}, one call per step per cup: use the item name (e.g. Caffe latte) and pass the cup's basketId.`,
@@ -270,9 +270,9 @@ const cooker: HatComposer<MartState> = {
     llmModelName: "llama", // shares the barista's model
     getBaselineContext: async (state) => {
         const basket = describeBasketToPrepare(state, "food");
-        if (!hasUnitsToPrepare(state, "food")) return ["You are the FamilyMart cook.", basket].join("\n");
+        if (!hasUnitsToPrepare(state, "food")) return ["You are the FamMart cook.", basket].join("\n");
         return [
-            "You are the FamilyMart cook.",
+            "You are the FamMart cook.",
             basket,
             `Each unit goes through ${PREPARATION.food.join(" -> ")}, one call per step per unit: use the item name (e.g. Chicken bento) and pass the unit's basketId.`,
             "Every pending food unit above must become ready. Only touch food items.",

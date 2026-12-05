@@ -1,4 +1,4 @@
-// The FamilyMart cashier demo: one stateful class, see README.md.
+// The FamMart cashier demo: one stateful class, see README.md.
 // Every method is async, checks that it is allowed, appends one entry to the activity log, and throws
 // (logging nothing) when it is not allowed. Only `scanItem`, the preparation steps (a unit's status)
 // and `closeSale` change anything else.
