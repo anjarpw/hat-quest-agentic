@@ -78,7 +78,7 @@ type UnitParams = { itemName: string; basketId?: string };
 const scanningTools = [
     martTool<{ itemName: string; quantity?: number }>(
         "scanItem",
-        "Scan an item into the basket. Each unit scanned gets its own basket id (B1, B2, ...): coffee and food units start pending until prepared, other items are ready at once. Not allowed once the total is shown.",
+        "Scan an item into the basket. Each unit scanned gets its own basket id (B1, B2, ...): coffee and food units start pending and become ready after their last step, other items are ready at once. Not allowed once the total is shown.",
         {
             type: "object",
             properties: {
@@ -168,22 +168,6 @@ function describeBasket(state: Readonly<MartState>): string {
     return ["Basket right now:", ...state.basket.map((l) => `- ${unitStatus(state, l)}`)].join("\n");
 }
 
-/**
- * The barista's or cooker's view of the basket: only units of its type.
- * With none to prepare, or all of them ready, it says so and sends the hat back to the cashier.
- */
-function describeBasketToPrepare(state: Readonly<MartState>, type: ItemType): string {
-    const units = state.basket.filter((l) => itemOf(state, l.sku)?.type === type);
-    if (!units.length) {
-        return `You don't have any ${type} to prepare. Change hat to cashier with CF_changeHat("cashier").`;
-    }
-    if (units.every(isUnitReady)) {
-        const ids = units.map((l) => l.basketId).join(", ");
-        return `The basket [${ids}] has been ready. Change hat to cashier with CF_changeHat("cashier").`;
-    }
-    return [`${type} in the basket (basket id, item, status):`, ...units.map((l) => `- ${unitStatus(state, l)}`)].join("\n");
-}
-
 /** Whether the basket holds a unit of this type that is not ready yet. */
 const hasUnitsToPrepare = (state: Readonly<MartState>, type: ItemType) =>
     state.basket.some((l) => itemOf(state, l.sku)?.type === type && !isUnitReady(l));
@@ -192,25 +176,47 @@ const hasUnitsToPrepare = (state: Readonly<MartState>, type: ItemType) =>
 const PREPARING_HAT: Partial<Record<ItemType, string>> = { coffee: "barista", food: "cooker" };
 
 /**
- * The cashier's next move, from the basket: with every unit ready, payment once all the customer asked for is
- * scanned; with units still pending, the hat that prepares each of their types.
+ * One line per type with pending units, other than the one left out, naming the hat that prepares it,
+ * e.g. `- food [B4] is pending: switch with CF_changeHat("cooker")`.
  */
-function cashierNextStep(state: Readonly<MartState>): string {
-    if (!state.basket.length) return "Next: scan the customer's items.";
+function pendingHandovers(state: Readonly<MartState>, except?: ItemType): string[] {
     const pending = state.basket.filter((l) => !isUnitReady(l));
-    if (!pending.length) {
-        return "Every unit in the basket is ready. If you think every item the customer asked for has been scanned, " +
-            "proceed to payment; otherwise scan what is missing first.";
-    }
-    const lines = ["The basket has something pending: check the item type, you can act as the cooker or the barista."];
-    const types = [...new Set(pending.map((l) => itemOf(state, l.sku)?.type))];
-    for (const type of types) {
-        const hat = type && PREPARING_HAT[type];
+    const lines: string[] = [];
+    for (const type of new Set(pending.map((l) => itemOf(state, l.sku)?.type))) {
+        const hat = type && type !== except && PREPARING_HAT[type];
         if (!hat) continue;
         const ids = pending.filter((l) => itemOf(state, l.sku)?.type === type).map((l) => l.basketId).join(", ");
         lines.push(`- ${type} [${ids}] is pending: switch with CF_changeHat("${hat}")`);
     }
-    return lines.join("\n");
+    return lines;
+}
+
+/**
+ * The barista's or cooker's view of the basket: only units of its type.
+ * With nothing of its type left to prepare, it sends the hat to the one with pending items, or else back to the cashier.
+ */
+function describeBasketToPrepare(state: Readonly<MartState>, type: ItemType): string {
+    const units = state.basket.filter((l) => itemOf(state, l.sku)?.type === type);
+    if (units.some((l) => !isUnitReady(l))) {
+        return [`${type} in the basket (basket id, item, status):`, ...units.map((l) => `- ${unitStatus(state, l)}`)].join("\n");
+    }
+    const done = units.length
+        ? `No more ${type} to prepare: [${units.map((l) => l.basketId).join(", ")}] ready.`
+        : `There is no ${type} in the basket to prepare.`;
+    const handovers = pendingHandovers(state, type);
+    if (handovers.length) return [`${done} Other items are still pending, change to the hat that prepares them:`, ...handovers].join("\n");
+    return `${done} Nothing else is pending: go back to the cashier with CF_changeHat("cashier").`;
+}
+
+/**
+ * The cashier's next move, from the basket: with every unit ready, payment;
+ * with units still pending, the hat that prepares each of their types.
+ */
+function cashierNextStep(state: Readonly<MartState>): string {
+    if (!state.basket.length) return "Next: scan the customer's items.";
+    const handovers = pendingHandovers(state);
+    if (!handovers.length) return "Every item in the basket is ready: continue to payment, starting with showTotal.";
+    return ["The basket has something pending: check the item type, you can act as the cooker or the barista.", ...handovers].join("\n");
 }
 
 const cashier: HatComposer<MartState> = {
@@ -244,7 +250,7 @@ const barista: HatComposer<MartState> = {
             basket,
             `Each cup goes through ${PREPARATION.coffee.join(" -> ")}, one call per step per cup: use the item name (e.g. Caffe latte) and pass the cup's basketId.`,
             `Optional extras (${EXTRAS.coffee.join(", ")}) can go in any time after placeCup and before sealLid, once per cup, only when the customer asked for them.`,
-            "Every pending or preparing cup above must reach prepared. Only touch coffee items.",
+            "Every pending cup above must become ready. Only touch coffee items.",
         ].join("\n");
     },
     toolNames: [...names(basketCheckTools), ...names(coffeeTools)],
@@ -262,7 +268,7 @@ const cooker: HatComposer<MartState> = {
             "You are the FamilyMart cook.",
             basket,
             `Each unit goes through ${PREPARATION.food.join(" -> ")}, one call per step per unit: use the item name (e.g. Chicken bento) and pass the unit's basketId.`,
-            "Every pending or preparing food unit above must reach prepared. Only touch food items.",
+            "Every pending food unit above must become ready. Only touch food items.",
         ].join("\n");
     },
     toolNames: [...names(basketCheckTools), ...names(foodTools)],

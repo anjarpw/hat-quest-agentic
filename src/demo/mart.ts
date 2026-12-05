@@ -20,10 +20,10 @@ export interface Item {
 }
 
 /**
- * Where one basket unit stands. Coffee and food start "pending", are "preparing" after their first step
- * and "prepared" after their last; anything else is "ready" as soon as it is scanned.
+ * Where one basket unit stands. Coffee and food start "pending" and become "ready" after their last step;
+ * anything else is "ready" as soon as it is scanned. The steps done so far are in the activity log.
  */
-export type BasketStatus = "pending" | "preparing" | "prepared" | "ready";
+export type BasketStatus = "pending" | "ready";
 
 /** One scanned unit: scanning 2 lattes adds two lines. */
 export interface BasketLine {
@@ -31,6 +31,8 @@ export interface BasketLine {
     basketId: string;
     sku: string;
     status: BasketStatus;
+    /** Free text on where the unit's preparation stands, e.g. "coffee brewed into the cup"; coffee and food only. */
+    currentPreparationStep?: string;
 }
 
 export type LogEntry =
@@ -66,6 +68,21 @@ export const EXTRAS: Record<ItemType, readonly Action[]> = {
     food: [],
     other: [],
 };
+
+/** What each preparation step or extra leaves the unit as, for `currentPreparationStep`. */
+const STEP_TEXT: Partial<Record<Action, string>> = {
+    placeCup: "cup placed under the machine",
+    brewCoffee: "coffee brewed into the cup",
+    addIce: "ice added to the cup",
+    sealLid: "lid sealed, ready to hand over",
+    unwrapFood: "wrapping taken off",
+    reheatFood: "reheated in the microwave",
+    addCutlery: "cutlery added, ready to hand over",
+};
+
+/** The free text for a step just done on a unit, e.g. "caramel syrup added to the cup". */
+const preparationStepText = (action: Action, details: { syrupName?: string }): string =>
+    action === "addSyrup" ? `${details.syrupName ?? "syrup"} syrup added to the cup` : STEP_TEXT[action] ?? `${action} done`;
 
 // ---- Reading the state (pure, so quests and contexts can use them too) ----
 
@@ -130,13 +147,17 @@ export interface BasketListing {
     /** Price of the unit, in rupiah. */
     price: number;
     status: BasketStatus;
+    currentPreparationStep?: string;
 }
 
 /** The units scanned into the basket, by human name, in scanning order. */
 export const scannedItems = (state: Readonly<MartState>): BasketListing[] =>
-    state.basket.map(({ basketId, sku, status }) => {
+    state.basket.map(({ basketId, sku, status, currentPreparationStep }) => {
         const item = itemOf(state, sku);
-        return { basketId, name: item?.name ?? "unknown item", type: item?.type ?? "other", price: item?.price ?? 0, status };
+        return {
+            basketId, name: item?.name ?? "unknown item", type: item?.type ?? "other", price: item?.price ?? 0, status,
+            ...(currentPreparationStep && { currentPreparationStep }),
+        };
     });
 
 /** How many units of the SKU are in the basket. */
@@ -147,8 +168,8 @@ export const basketQuantity = (state: Readonly<MartState>, sku: string): number 
 export const basketTotal = (state: Readonly<MartState>): number =>
     state.basket.reduce((sum, l) => sum + (itemOf(state, l.sku)?.price ?? 0), 0);
 
-/** A unit can be paid for once it is "ready" (nothing to prepare) or "prepared". */
-export const isUnitReady = (line: Readonly<BasketLine>): boolean => line.status === "ready" || line.status === "prepared";
+/** A unit can be paid for once it is "ready": nothing to prepare, or every step done. */
+export const isUnitReady = (line: Readonly<BasketLine>): boolean => line.status === "ready";
 
 /** The first preparation step this unit still needs; undefined when it needs none. */
 export function nextStep(state: Readonly<MartState>, line: Readonly<BasketLine>): Action | undefined {
@@ -156,13 +177,14 @@ export function nextStep(state: Readonly<MartState>, line: Readonly<BasketLine>)
     return PREPARATION[itemOf(state, line.sku)?.type ?? "other"].find((step) => !done.includes(step));
 }
 
-/** One unit as text, e.g. "B3 Caffe latte: preparing, next step sealLid". */
+/** One unit as text, e.g. "B3 Caffe latte: pending (coffee brewed into the cup), next step sealLid". */
 export function unitStatus(state: Readonly<MartState>, line: Readonly<BasketLine>): string {
     const next = nextStep(state, line);
-    return `${line.basketId} ${itemOf(state, line.sku)?.name ?? line.sku}: ${line.status}${next ? `, next step ${next}` : ""}`;
+    const step = line.currentPreparationStep ? ` (${line.currentPreparationStep})` : "";
+    return `${line.basketId} ${itemOf(state, line.sku)?.name ?? line.sku}: ${line.status}${step}${next ? `, next step ${next}` : ""}`;
 }
 
-/** Every basket unit of the SKU with its status, e.g. "B2 Caffe latte: prepared; B3 Caffe latte: pending, next step placeCup". */
+/** Every basket unit of the SKU with its status, e.g. "B2 Caffe latte: ready; B3 Caffe latte: pending, next step placeCup". */
 export const preparationStatus = (state: Readonly<MartState>, sku: string): string =>
     state.basket.filter((l) => l.sku === sku).map((l) => unitStatus(state, l)).join("; ");
 
@@ -286,8 +308,11 @@ export class Mart {
 
         // one line per unit, numbered on from the basket: B1, B2, ...
         const basketIds = Array.from({ length: quantity }, (_, i) => `B${this.state.basket.length + i + 1}`);
-        const status: BasketStatus = item.type === "other" ? "ready" : "pending";
-        for (const basketId of basketIds) this.state.basket.push({ basketId, sku, status });
+        const isPrepared = item.type !== "other";
+        const status: BasketStatus = isPrepared ? "pending" : "ready";
+        for (const basketId of basketIds) {
+            this.state.basket.push({ basketId, sku, status, ...(isPrepared && { currentPreparationStep: "not started yet" }) });
+        }
         this.log({ action: "scanItem", sku, quantity, basketIds });
     }
 
@@ -307,11 +332,11 @@ export class Mart {
     async addCutlery(itemName: string, basketId?: string): Promise<void> { this.prepare("food", "addCutlery", itemName, basketId); }
 
     /**
-     * A step is allowed on a unit when it is the unit's next step; the first step makes it "preparing", the last "prepared".
-     * An extra is allowed on a "preparing" unit, at most once per unit, and leaves its status alone.
-     * Without a basket id, a "preparing" unit that can take the step goes before a "pending" one.
+     * A step is allowed on a unit when it is the unit's next step; the last step makes it "ready".
+     * An extra is allowed on a pending unit once its first step is done, at most once per unit, and leaves its status alone.
+     * Without a basket id, a unit already started that can take the step goes before one not started yet.
      */
-    private prepare(type: "coffee" | "food", action: Action, itemName: string, basketId: string | undefined, details: object = {}): void {
+    private prepare(type: "coffee" | "food", action: Action, itemName: string, basketId: string | undefined, details: { syrupName?: string } = {}): void {
         console.log("PREPARE is called", type, action, itemName, details)
         const item = this.itemNamed(itemName);
         const { sku, name } = item;
@@ -322,14 +347,15 @@ export class Mart {
         const steps = PREPARATION[type];
         const isExtra = EXTRAS[type].includes(action);
         /** Why this unit cannot take the action now; null when it can. */
+        const isStarted = (line: BasketLine): boolean => stepsDone(this.state, line.basketId).length > 0;
         const whyNot = (line: BasketLine): string | null => {
             if (isExtra) {
-                if (line.status === "pending") return `needs ${steps[0]} first`;
-                if (line.status !== "preparing") return `already ${line.status}, too late for ${action}`;
+                if (isUnitReady(line)) return `already ready, too late for ${action}`;
+                if (!isStarted(line)) return `needs ${steps[0]} first`;
                 return stepsDone(this.state, line.basketId).includes(action) ? `${action} already done` : null;
             }
             const next = nextStep(this.state, line);
-            if (!next) return "already prepared";
+            if (!next) return "already ready";
             return next === action ? null : `needs ${next} next`;
         };
 
@@ -347,12 +373,13 @@ export class Mart {
             const reason = whyNot(line);
             if (reason) throw new Error(`${action} ${name} ${line.basketId}: ${reason}`);
         } else {
-            const byStatus = [...units.filter((l) => l.status === "preparing"), ...units.filter((l) => l.status !== "preparing")];
-            line = byStatus.find((l) => whyNot(l) === null);
+            const startedFirst = [...units.filter(isStarted), ...units.filter((l) => !isStarted(l))];
+            line = startedFirst.find((l) => whyNot(l) === null);
             if (!line) throw new Error(`${action} ${name}: no unit can take it now (${units.map((l) => `${l.basketId} ${whyNot(l)}`).join("; ")})`);
         }
 
-        if (!isExtra) line.status = action === steps[steps.length - 1] ? "prepared" : "preparing";
+        if (!isExtra && action === steps[steps.length - 1]) line.status = "ready";
+        line.currentPreparationStep = preparationStepText(action, details);
         this.log({ action, sku, basketId: line.basketId, ...details } as LogEntry);
     }
 
