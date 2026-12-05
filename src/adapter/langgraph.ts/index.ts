@@ -134,7 +134,7 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...getExposedTools(s.currentHat, this.config).map((t) => toolDefinition(t.name, t.description, t.paramsSchema)),
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
-        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...s.messages];
+        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...recentExchange(s.messages)];
         const reply = await model.bindTools(tools).invoke(messages);
         console.log("LOG", messages, reply)
         // A reply cut off by the token limit has no tool calls, which would otherwise read as "done".
