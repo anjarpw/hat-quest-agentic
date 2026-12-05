@@ -29,7 +29,7 @@ export async function generateContextByDefault(controlState: ControlState<any>, 
     const otherHats = Object.values(config.hats).filter(h => h.name !== controlState.currentHat)
     if (otherHats.length > 0) {
         sections.push([
-            "## Other hats (switch with CF_changeHat)",
+            `## Other hats (switch by calling the CF_changeHat tool with its hatName param set to one of these names)`,
             ...otherHats.map(h => `- ${h.name}: ${h.description}`),
         ].join("\n"))
     }
@@ -81,6 +81,8 @@ export async function generateContextByDefault(controlState: ControlState<any>, 
         ].join("\n"))
     }
 
+    sections.push("## How to act\nAct only through tool calls. Writing a tool name and its params in your reply text does nothing: make the actual tool call.")
+
     return sections.join("\n\n")
 }
 
@@ -108,7 +110,7 @@ function describeQuest(quest: Quest<any>): string {
     if (quest.isDone) {
         lines.push("  checked automatically from the state: do not mark it yourself")
     }else{
-        lines.push(`  you must trigger CF_markQuestAsCompleted("${quest.name}") to declare the completion`)
+        lines.push(`  when done, call the CF_markQuestAsCompleted tool with its questName param set to "${quest.name}"`)
 
     }
     return lines.join("\n")

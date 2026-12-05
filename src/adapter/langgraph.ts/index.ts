@@ -69,12 +69,13 @@ export class LangGraphRunner<S> implements Runner<S> {
             state: structuredClone(this.config.initialState),
             memos: [],
             currentHat: this.config.initialHatName,
-            questsInCheck: {},
+            // every quest in the config starts unchecked
+            questsInCheck: Object.fromEntries(Object.keys(this.config.quests).map((name) => [name, false])),
             invocationHistory: [],
         };
 
         // the listeners first get the starting point, then one diff per node that changed something
-        let current: BaseControlState<S> = { state: initial.state, memos: [], currentHat: initial.currentHat, questsInCheck: {} };
+        let current: BaseControlState<S> = { state: initial.state, memos: [], currentHat: initial.currentHat, questsInCheck: initial.questsInCheck };
         this.emit({
             state: { type: "before-after", before: undefined, after: initial.state },
             currentHat: { type: "before-after", before: undefined, after: initial.currentHat },
@@ -135,8 +136,11 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
         const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...recentExchange(s.messages)];
-        const reply = await model.bindTools(tools).invoke(messages);
-        console.log("LOG", messages, reply)
+        const toolNames = tools.map((t) => t.function.name);
+        const reply = recoverTextToolCalls(
+            await invokeCorrectingUnknownTools(model.bindTools(tools), messages, toolNames),
+            toolNames,
+        );
         // A reply cut off by the token limit has no tool calls, which would otherwise read as "done".
         const meta = reply.response_metadata as Record<string, unknown> | undefined;
         const finish = meta?.["finish_reason"] ?? meta?.["done_reason"] ?? meta?.["stop_reason"];
@@ -229,7 +233,16 @@ type Step<S> = { next: ControlState<S>; message: string };
 
 /** A CF_ tool; it reports what it changed, or the system memos it left when it refused. */
 async function runControlTool<S>(tool: ControlTool<any>, args: unknown, cs: ControlState<S>): Promise<Step<S>> {
-    const next = (await tool.invoke(args, cs)) as ControlState<S>;
+    // The model may leave out or misname a param (e.g. no questName): tell it, rather than run the tool on undefined.
+    const parsed = (tool.paramsSchema as z.ZodType).safeParse(args);
+    if (!parsed.success) {
+        const expected = JSON.stringify(z.toJSONSchema(tool.paramsSchema as z.ZodType));
+        return {
+            next: cs,
+            message: `Invalid params for ${tool.name}, got ${JSON.stringify(args)}:\n${z.prettifyError(parsed.error)}\nCall it again with params matching this schema: ${expected}`,
+        };
+    }
+    const next = (await tool.invoke(parsed.data, cs)) as ControlState<S>;
     const failures = next.memos.filter((m) => !cs.memos.includes(m) && m.tags.includes("system"));
     if (failures.length > 0) return { next, message: failures.map((m) => m.message).join("\n") };
     if (next.currentHat !== cs.currentHat) return { next, message: `Now wearing the ${next.currentHat} hat.` };
@@ -247,6 +260,15 @@ async function runDomainTool<S>(name: string, args: any, cs: ControlState<S>): P
     const tool: Tool<any, S> | undefined = getExposedTools(cs.currentHat, cs.configRef as Config<S>).find((t) => t.name === name);
     if (!tool) {
         return { next: cs, message: `Tool ${name} is not available to the ${cs.currentHat} hat; switch hats with CF_changeHat.` };
+    }
+
+    // The model may leave out a required param (e.g. itemName): tell it, rather than let the tool crash on undefined.
+    const missing = missingRequiredParams(tool.paramsSchema, args);
+    if (missing.length > 0) {
+        return {
+            next: cs,
+            message: `Invalid params for ${name}, got ${JSON.stringify(args)}: missing ${missing.join(", ")}.\nCall it again with params matching this schema: ${JSON.stringify(tool.paramsSchema)}`,
+        };
     }
 
     for (const check of tool.preChecks ?? []) {
@@ -289,9 +311,106 @@ function mergeResult<S>(prev: S, result: ToolResult<S>): S {
     }
 }
 
+/** The names in a JSON Schema's `required` list that args leaves out (null or undefined counts as left out). */
+function missingRequiredParams(schema: object, args: unknown): string[] {
+    const required = (schema as { required?: unknown }).required;
+    if (!Array.isArray(required)) return [];
+    const given = (args ?? {}) as Record<string, unknown>;
+    return required.filter((key): key is string => typeof key === "string" && given[key] == null);
+}
+
 /** The OpenAI-style tool definition every LangChain chat model's bindTools accepts. */
 function toolDefinition(name: string, description: string, parameters: object) {
     return { type: "function" as const, function: { name, description, parameters: parameters as Record<string, unknown> } };
+}
+
+/**
+ * Small models sometimes write a tool call into the message text, e.g. `CF_changeHat({"hatName": "cashier"})`,
+ * instead of emitting tool_calls, which would read as giving up. When a reply has no tool_calls, every
+ * `<known tool>(<JSON object>)` (or `<known tool> <JSON object>`) in its text becomes a tool call.
+ */
+function recoverTextToolCalls(reply: AIMessage, toolNames: string[]): AIMessage {
+    if ((reply.tool_calls?.length ?? 0) > 0) return reply;
+    const text = typeof reply.content === "string"
+        ? reply.content
+        : reply.content.map((part) => (part.type === "text" && "text" in part ? String(part.text) : "")).join("");
+    if (!text) return reply;
+
+    const names = [...toolNames].sort((a, b) => b.length - a.length).map(escapeRegExp);
+    const pattern = new RegExp(`\\b(${names.join("|")})\\s*\\(?\\s*(?=\\{)`, "g");
+    const calls: { name: string; args: Record<string, unknown>; id: string; type: "tool_call" }[] = [];
+    for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
+        const json = balancedObjectAt(text, match.index + match[0].length);
+        if (!json) continue;
+        try {
+            const args: unknown = JSON.parse(json);
+            if (typeof args !== "object" || args === null || Array.isArray(args)) continue;
+            calls.push({ name: match[1]!, args: args as Record<string, unknown>, id: `text_call_${Date.now()}_${calls.length}`, type: "tool_call" });
+            pattern.lastIndex = match.index + match[0].length + json.length;
+        } catch {
+            // not JSON: leave it as text
+        }
+    }
+    if (calls.length === 0) return reply;
+    return new AIMessage({
+        content: reply.content,
+        tool_calls: calls,
+        additional_kwargs: reply.additional_kwargs,
+        response_metadata: reply.response_metadata,
+        ...(reply.usage_metadata ? { usage_metadata: reply.usage_metadata } : {}),
+        ...(reply.id ? { id: reply.id } : {}),
+    });
+}
+
+/** The `{...}` starting at `start`, braces balanced and strings skipped; undefined when it never closes. */
+function balancedObjectAt(text: string, start: number): string | undefined {
+    let depth = 0;
+    let inString = false;
+    for (let i = start; i < text.length; i++) {
+        const c = text[i];
+        if (inString) {
+            if (c === "\\") i++;
+            else if (c === '"') inString = false;
+        } else if (c === '"') inString = true;
+        else if (c === "{") depth++;
+        else if (c === "}" && --depth === 0) return text.slice(start, i + 1);
+    }
+    return undefined;
+}
+
+function escapeRegExp(s: string): string {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** How often a model that calls a tool it was not given is told so and asked again, before the error is thrown. */
+const UNKNOWN_TOOL_RETRIES = 2;
+
+/**
+ * Invokes the model; when it calls a tool it was not given, some providers (Ollama: "tool 'X' not found")
+ * throw instead of returning the call. The model is then told which tools exist and asked again.
+ * The correction is only sent for the retry, never kept in the graph's messages.
+ */
+async function invokeCorrectingUnknownTools(
+    model: { invoke(messages: BaseMessage[]): Promise<AIMessage> },
+    messages: BaseMessage[],
+    toolNames: string[],
+): Promise<AIMessage> {
+    let attempt = messages;
+    for (let retry = 0; ; retry++) {
+        try {
+            return await model.invoke(attempt);
+        } catch (error) {
+            const unknown = /tool '([^']+)' not found/.exec(error instanceof Error ? error.message : String(error))?.[1];
+            if (unknown === undefined || retry >= UNKNOWN_TOOL_RETRIES) throw error;
+            attempt = [
+                ...messages,
+                new HumanMessage(
+                    `There is no tool "${unknown}". Call only these tools: ${toolNames.join(", ")}. ` +
+                        "The state changes only through them: pick the one whose description does what you need.",
+                ),
+            ];
+        }
+    }
 }
 
 /**

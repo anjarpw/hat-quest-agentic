@@ -42,10 +42,10 @@ class DemoRunner extends LangGraphRunner<MartState> {
         if (state.currentHat !== this.lastHat) {
             this.lastHat = state.currentHat;
             const indented = context.replace(/^/gm, "  │ ");
-            console.log(`
-  ┌ context for the ${state.currentHat} hat
-${indented}
-  └`);
+//             console.log(`
+//   ┌ context for the ${state.currentHat} hat
+// ${indented}
+//   └`);
         }
         return context;
     }

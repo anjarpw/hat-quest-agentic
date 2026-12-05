@@ -63,7 +63,7 @@ export function generateMarkQuestAsCompleted(paramsSchema: object): ControlTool<
                     ...prevState,
                     memos: [...prevState.memos, {
                         tags: ["system"],
-                        message: `Failed to mark the quest: ${params.questName} to complete, it's unknown.`
+                        message: `Failed to mark the quest: ${params.questName} to complete, it's unknown. Known quests: ${Object.keys(prevState.configRef.quests).join(", ")}.`
                     }]
                 }
             }

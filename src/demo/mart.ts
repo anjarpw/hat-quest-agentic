@@ -88,7 +88,7 @@ export const martStateSchema = {
                     },
                     currentPreparationStep: {
                         type: "string",
-                        description: "Where the preparation stands, e.g. \"coffee brewed into the cup\"; coffee and food only.",
+                        description: "Where the preparation stands, e.g. \"coffee brewed into the cup\"; coffee and food only. Set by the preparation and extra tools themselves: there is no tool to change it directly.",
                     },
                 },
             },
@@ -335,6 +335,18 @@ export class Mart {
         return item;
     }
 
+    /** The item on the basket line with this id; throws when no id is given or no line has it. */
+    private itemOnBasketLine(action: Action, basketId: string | undefined): Item {
+        const wanted = basketId?.trim().toUpperCase();
+        if (!wanted) throw new Error(`${action} needs an itemName or a basketId`);
+        const line = this.state.basket.find((l) => l.basketId.toUpperCase() === wanted);
+        const ids = this.state.basket.map((l) => l.basketId).join(", ") || "none, the basket is empty";
+        if (!line) throw new Error(`No basket id ${basketId?.trim()}; the basket ids are ${ids}`);
+        const item = itemOf(this.state, line.sku);
+        if (!item) throw new Error(`${line.basketId} holds an unknown item (${line.sku})`);
+        return item;
+    }
+
     /** The items the mart sells, without SKUs. */
     listItems(): ItemListing[] {
         return listItems(this.state);
@@ -384,27 +396,28 @@ export class Mart {
 
     // Preparation: one unit per call; without a basket id, the next unit that needs the step
 
-    async placeCup(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "placeCup", itemName, basketId); }
-    async brewCoffee(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "brewCoffee", itemName, basketId); }
-    async addSyrup(itemName: string, syrupName: string, basketId?: string): Promise<void> {
+    async placeCup(itemName: string | undefined, basketId?: string): Promise<void> { this.prepare("coffee", "placeCup", itemName, basketId); }
+    async brewCoffee(itemName: string | undefined, basketId?: string): Promise<void> { this.prepare("coffee", "brewCoffee", itemName, basketId); }
+    async addSyrup(itemName: string | undefined, syrupName: string, basketId?: string): Promise<void> {
         if (!syrupName.trim()) throw new Error("addSyrup needs a syrup name");
         this.prepare("coffee", "addSyrup", itemName, basketId, { syrupName });
     }
-    async addIce(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "addIce", itemName, basketId); }
-    async sealLid(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "sealLid", itemName, basketId); }
+    async addIce(itemName: string | undefined, basketId?: string): Promise<void> { this.prepare("coffee", "addIce", itemName, basketId); }
+    async sealLid(itemName: string | undefined, basketId?: string): Promise<void> { this.prepare("coffee", "sealLid", itemName, basketId); }
 
-    async unwrapFood(itemName: string, basketId?: string): Promise<void> { this.prepare("food", "unwrapFood", itemName, basketId); }
-    async reheatFood(itemName: string, basketId?: string): Promise<void> { this.prepare("food", "reheatFood", itemName, basketId); }
-    async addCutlery(itemName: string, basketId?: string): Promise<void> { this.prepare("food", "addCutlery", itemName, basketId); }
+    async unwrapFood(itemName: string | undefined, basketId?: string): Promise<void> { this.prepare("food", "unwrapFood", itemName, basketId); }
+    async reheatFood(itemName: string | undefined, basketId?: string): Promise<void> { this.prepare("food", "reheatFood", itemName, basketId); }
+    async addCutlery(itemName: string | undefined, basketId?: string): Promise<void> { this.prepare("food", "addCutlery", itemName, basketId); }
 
     /**
      * A step is allowed on a unit when it is the unit's next step; the last step makes it "ready".
      * An extra is allowed on a pending unit once its first step is done, at most once per unit, and leaves its status alone.
      * Without a basket id, a unit already started that can take the step goes before one not started yet.
+     * Without an item name, the item is the one on the basket id's line.
      */
-    private prepare(type: "coffee" | "food", action: Action, itemName: string, basketId: string | undefined, details: { syrupName?: string } = {}): void {
-        console.log("PREPARE is called", type, action, itemName, details)
-        const item = this.itemNamed(itemName);
+    private prepare(type: "coffee" | "food", action: Action, itemName: string | undefined, basketId: string | undefined, details: { syrupName?: string } = {}): void {
+        console.log("PREPARE is called", type, action, itemName, basketId, details)
+        const item = itemName?.trim() ? this.itemNamed(itemName) : this.itemOnBasketLine(action, basketId);
         const { sku, name } = item;
         if (item.type !== type) throw new Error(`${action} is for ${type} items; ${name} is ${item.type}`);
         const units = this.state.basket.filter((l) => l.sku === sku);

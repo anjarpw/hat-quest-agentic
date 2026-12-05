@@ -67,14 +67,20 @@ const BASKET_ID = {
     type: "string",
     description: "The unit's basket id, e.g. B3, as shown in the basket; leave out to take the next unit that needs this step",
 };
-/** A preparation step works on one unit: picked by basketId, or the next one that needs it. */
+const UNIT_ITEM_NAME = {
+    ...ITEM_NAME,
+    description: `${ITEM_NAME.description}; may be left out when basketId is given`,
+};
+/**
+ * A preparation step works on one unit: picked by basketId, or the next one of itemName that needs it.
+ * Give basketId, itemName, or both; with only a basketId, the item is the one on that basket line.
+ */
 const UNIT_PARAMS = {
     type: "object",
-    properties: { itemName: ITEM_NAME, basketId: BASKET_ID },
-    required: ["itemName"],
+    properties: { itemName: UNIT_ITEM_NAME, basketId: BASKET_ID },
 };
 
-type UnitParams = { itemName: string; basketId?: string };
+type UnitParams = { itemName?: string; basketId?: string };
 
 const scanningTools = [
     martTool<{ itemName: string; quantity?: number }>(
@@ -111,11 +117,11 @@ const coffeeTools = [
         {
             type: "object",
             properties: {
-                itemName: ITEM_NAME,
+                itemName: UNIT_ITEM_NAME,
                 syrupName: { type: "string", description: "The syrup the customer asked for, e.g. vanilla, caramel, hazelnut" },
                 basketId: BASKET_ID,
             },
-            required: ["itemName", "syrupName"],
+            required: ["syrupName"],
         },
         (mart, p) => mart.addSyrup(p.itemName, p.syrupName, p.basketId),
     ),
