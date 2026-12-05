@@ -9,6 +9,7 @@ import {
     EXTRAS,
     Mart,
     PREPARATION,
+    describeItems,
     exampleItems,
     paymentProgress,
     pendingPreparation,
@@ -48,54 +49,55 @@ function martTool<P>(
 }
 
 const NO_PARAMS = { type: "object", properties: {} };
-const SKU_PARAMS = {
+const ITEM_NAME = { type: "string", description: "The item's name, exactly as in the item list" };
+const ITEM_PARAMS = {
     type: "object",
-    properties: { sku: { type: "string", description: "The item's SKU, e.g. CF-LATTE" } },
-    required: ["sku"],
+    properties: { itemName: ITEM_NAME },
+    required: ["itemName"],
 };
 
-type SkuParams = { sku: string };
+type ItemParams = { itemName: string };
 
 const scanningTools = [
-    martTool<{ sku: string; quantity?: number }>(
+    martTool<{ itemName: string; quantity?: number }>(
         "scanItem",
         "Scan an item into the basket, or raise its quantity if it is already there. Not allowed once the total is shown.",
         {
             type: "object",
             properties: {
-                sku: { type: "string", description: "The item's SKU, e.g. MN-WATER" },
+                itemName: ITEM_NAME,
                 quantity: { type: "integer", minimum: 1, description: "How many to scan; defaults to 1" },
             },
-            required: ["sku"],
+            required: ["itemName"],
         },
-        (mart, p) => mart.scanItem(p.sku, p.quantity),
+        (mart, p) => mart.scanItem(p.itemName, p.quantity),
     ),
 ];
 
 const coffeeTools = [
-    martTool<SkuParams>("placeCup", "Coffee step 1 of 3, for one cup: place a cup under the machine.", SKU_PARAMS, (mart, p) => mart.placeCup(p.sku)),
-    martTool<SkuParams>("brewCoffee", "Coffee step 2 of 3, for one cup: brew into a placed cup.", SKU_PARAMS, (mart, p) => mart.brewCoffee(p.sku)),
-    martTool<{ sku: string; syrupName: string }>(
+    martTool<ItemParams>("placeCup", "Coffee step 1 of 3, for one cup: place a cup under the machine.", ITEM_PARAMS, (mart, p) => mart.placeCup(p.itemName)),
+    martTool<ItemParams>("brewCoffee", "Coffee step 2 of 3, for one cup: brew into a placed cup.", ITEM_PARAMS, (mart, p) => mart.brewCoffee(p.itemName)),
+    martTool<{ itemName: string; syrupName: string }>(
         "addSyrup",
         "Optional coffee extra, for one cup: add syrup to a placed cup, any time before its lid is sealed. Only when the customer asks for a flavoured coffee; at most once per cup.",
         {
             type: "object",
             properties: {
-                sku: { type: "string", description: "The item's SKU, e.g. CF-LATTE" },
+                itemName: ITEM_NAME,
                 syrupName: { type: "string", description: "The syrup the customer asked for, e.g. vanilla, caramel, hazelnut" },
             },
-            required: ["sku", "syrupName"],
+            required: ["itemName", "syrupName"],
         },
-        (mart, p) => mart.addSyrup(p.sku, p.syrupName),
+        (mart, p) => mart.addSyrup(p.itemName, p.syrupName),
     ),
-    martTool<SkuParams>("addIce", "Optional coffee extra, for one cup: add ice to a placed cup, any time before its lid is sealed. Only when the customer asks for a cold drink; at most once per cup.", SKU_PARAMS, (mart, p) => mart.addIce(p.sku)),
-    martTool<SkuParams>("sealLid", "Coffee step 3 of 3, for one cup: seal the lid of a brewed cup.", SKU_PARAMS, (mart, p) => mart.sealLid(p.sku)),
+    martTool<ItemParams>("addIce", "Optional coffee extra, for one cup: add ice to a placed cup, any time before its lid is sealed. Only when the customer asks for a cold drink; at most once per cup.", ITEM_PARAMS, (mart, p) => mart.addIce(p.itemName)),
+    martTool<ItemParams>("sealLid", "Coffee step 3 of 3, for one cup: seal the lid of a brewed cup.", ITEM_PARAMS, (mart, p) => mart.sealLid(p.itemName)),
 ];
 
 const foodTools = [
-    martTool<SkuParams>("unwrapFood", "Food step 1 of 3, for one unit: take the wrapping off.", SKU_PARAMS, (mart, p) => mart.unwrapFood(p.sku)),
-    martTool<SkuParams>("reheatFood", "Food step 2 of 3, for one unit: reheat an unwrapped unit in the microwave.", SKU_PARAMS, (mart, p) => mart.reheatFood(p.sku)),
-    martTool<SkuParams>("addCutlery", "Food step 3 of 3, for one unit: add cutlery to a reheated unit.", SKU_PARAMS, (mart, p) => mart.addCutlery(p.sku)),
+    martTool<ItemParams>("unwrapFood", "Food step 1 of 3, for one unit: take the wrapping off.", ITEM_PARAMS, (mart, p) => mart.unwrapFood(p.itemName)),
+    martTool<ItemParams>("reheatFood", "Food step 2 of 3, for one unit: reheat an unwrapped unit in the microwave.", ITEM_PARAMS, (mart, p) => mart.reheatFood(p.itemName)),
+    martTool<ItemParams>("addCutlery", "Food step 3 of 3, for one unit: add cutlery to a reheated unit.", ITEM_PARAMS, (mart, p) => mart.addCutlery(p.itemName)),
 ];
 
 const paymentTools = [
@@ -122,9 +124,15 @@ const names = (tools: Tool<any, MartState>[]) => tools.map((t) => t.name);
 
 // ---------------------------------------------------------------- hats
 
+const initialState: MartState = new Mart(exampleItems()).snapshot();
+
+/** What the mart sells, by name: every hat refers to items this way. */
+const ITEM_LIST = `Items the mart sells (use these names in tool calls):
+${describeItems(initialState)}`;
+
 const CUSTOMER_REQUEST =
-    "The customer at the counter brought a bottle of water (MN-WATER) and a bag of chips (SN-CHIPS), " +
-    "and asks for a latte (CF-LATTE) and a chicken bento (FD-BENTO). They pay with a Rp 100,000 note.";
+    "The customer at the counter brought a bottle of mineral water and a bag of potato chips, " +
+    "and asks for a caffe latte and a chicken bento. They pay with a Rp 100,000 note.";
 
 const cashier: HatComposer = {
     name: "cashier",
@@ -133,6 +141,7 @@ const cashier: HatComposer = {
     getBaselineContext: async () =>
         [
             "You are the FamilyMart cashier.",
+            ITEM_LIST,
             CUSTOMER_REQUEST,
             "Scan everything first: payment starts with showTotal, and no more scanning is allowed after it.",
             "Coffee is prepared by the barista and food by the cooker: switch hats for those, then come back to take payment.",
@@ -149,9 +158,10 @@ const barista: HatComposer = {
     getBaselineContext: async () =>
         [
             "You are the FamilyMart barista.",
+            ITEM_LIST,
             `Each cup goes through ${PREPARATION.coffee.join(" -> ")}, one call per step per cup.`,
             `Optional extras (${EXTRAS.coffee.join(", ")}) can go in any time after placeCup and before sealLid, once per cup, only when the customer asked for them.`,
-            "Two lattes in the basket need two of each step. Only touch coffee SKUs; hand back to the cashier when every cup is sealed.",
+            "Two lattes in the basket need two of each step. Only touch coffee items; hand back to the cashier when every cup is sealed.",
         ].join("\n"),
     toolNames: names(coffeeTools),
     recommendedQuestNames: ["prepare"],
@@ -164,8 +174,9 @@ const cooker: HatComposer = {
     getBaselineContext: async () =>
         [
             "You are the FamilyMart cook.",
+            ITEM_LIST,
             `Each unit goes through ${PREPARATION.food.join(" -> ")}, one call per step per unit.`,
-            "Two bentos in the basket need two of each step. Only touch food SKUs; hand back to the cashier when every unit has cutlery.",
+            "Two bentos in the basket need two of each step. Only touch food items; hand back to the cashier when every unit has cutlery.",
         ].join("\n"),
     toolNames: names(foodTools),
     recommendedQuestNames: ["prepare"],
@@ -216,8 +227,6 @@ const pay: Quest<MartState> = {
 };
 
 // ---------------------------------------------------------------- config
-
-const initialState: MartState = new Mart(exampleItems()).snapshot();
 
 const composer = new ConfigComposer<MartState>()
     .appendTools(scanningTools)

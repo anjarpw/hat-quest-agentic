@@ -23,11 +23,12 @@ what was bought, and the basket is emptied for the next customer.
 
 ## The items
 
-Each item the mart sells has only four things:
+Each item the mart sells has only five things:
 
 | Field    | Meaning                                    | Example           |
 |----------|--------------------------------------------|-------------------|
-| SKU      | The code the scanner reads                 | `CF-LATTE`        |
+| SKU      | Internal key; never shown to the agent     | `CF-LATTE`        |
+| name     | Human name, used to refer to the item      | `Caffe latte`     |
 | quantity | How many the mart has in stock             | `20`              |
 | price    | Price of one, in rupiah                    | `25000`           |
 | type     | `coffee`, `food` or `other`                | `coffee`          |
@@ -47,7 +48,7 @@ There is nothing clever inside it.
 
 State it keeps:
 
-- **items**: what the mart sells (SKU, quantity in stock, price, type);
+- **items**: what the mart sells (SKU, name, quantity in stock, price, type);
 - **basket**: what has been scanned for the current customer, one line per SKU with a quantity;
 - **activityLog**: one entry per method call, in the order they happened. An entry is the action's
   name plus what it was called with (e.g. `{ action: "brewCoffee", sku: "CF-LATTE" }`).
@@ -56,27 +57,31 @@ Every method is `async` and returns `Promise<void>`. Each one checks that it is 
 entry to the activity log, and does nothing else unless the table below says so. A method that is not
 allowed throws, and nothing is logged.
 
+Methods take an item by its **name** (case-insensitive), never its SKU, and error messages use names
+too. `listItems()` (and the pure `listItems(state)` / `describeItems(state)`) return what the mart
+sells without SKUs: name, type, price and how many are in stock.
+
 ### Scanning
 
 | Method                       | What it does                                                                                     |
 |------------------------------|--------------------------------------------------------------------------------------------------|
-| `scanItem(sku, quantity=1)`  | Adds the SKU to the basket, or raises its quantity if it is already there. Logs the scan.        |
+| `scanItem(name, quantity=1)` | Adds the item to the basket, or raises its quantity if it is already there. Logs the scan.        |
 
 ### Preparing a coffee (one cup per call)
 
 | Method              | What it does                                  |
 |---------------------|-----------------------------------------------|
-| `placeCup(sku)`     | Logs that a cup was placed under the machine. |
-| `brewCoffee(sku)`   | Logs that the coffee was brewed.              |
-| `sealLid(sku)`      | Logs that the lid was sealed.                 |
+| `placeCup(name)`    | Logs that a cup was placed under the machine. |
+| `brewCoffee(name)`  | Logs that the coffee was brewed.              |
+| `sealLid(name)`     | Logs that the lid was sealed.                 |
 
 ### Preparing food (one unit per call)
 
 | Method              | What it does                                  |
 |---------------------|-----------------------------------------------|
-| `unwrapFood(sku)`   | Logs that the wrapping was taken off.         |
-| `reheatFood(sku)`   | Logs that the food was reheated.              |
-| `addCutlery(sku)`   | Logs that cutlery was added.                  |
+| `unwrapFood(name)`  | Logs that the wrapping was taken off.         |
+| `reheatFood(name)`  | Logs that the food was reheated.              |
+| `addCutlery(name)`  | Logs that cutlery was added.                  |
 
 ### Payment
 

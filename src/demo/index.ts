@@ -2,8 +2,8 @@
 //
 //   npm run demo
 //
-// The config only names models (qwen2.5, llama3.1); this file decides which Ollama model serves each.
-// Override with DEMO_MODEL_QWEN / DEMO_MODEL_LLAMA, e.g. DEMO_MODEL_LLAMA=llama3.2:3b.
+// The config only names models ("qwen", "llama"); this file decides which Ollama model serves each.
+// Override with DEMO_MODEL_QWEN / DEMO_MODEL_LLAMA, e.g. DEMO_MODEL_QWEN=qwen3-coder:30b.
 
 import { ChatOllama } from "@langchain/ollama";
 import { LangGraphRunner } from "../adapter/langgraph.ts/index.js";
@@ -40,8 +40,8 @@ runner.registerStream((change) => {
 });
 
 const query =
-    "Serve the customer at the counter: they brought a bottle of water (MN-WATER) and a bag of chips (SN-CHIPS), " +
-    "and ask for a latte (CF-LATTE) and a chicken bento (FD-BENTO). They pay with a Rp 100,000 note.";
+    "Serve the customer at the counter: they brought a bottle of mineral water and a bag of potato chips, " +
+    "and ask for a caffe latte and a chicken bento. They pay with a Rp 100,000 note.";
 
 const started = Date.now();
 await runner.run(query);
