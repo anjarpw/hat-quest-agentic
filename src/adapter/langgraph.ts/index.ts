@@ -18,7 +18,7 @@ import type {
     ToolResult,
 } from "../../models/index.js";
 import { generateContextByDefault, getExposedTools, getFlowControlToolsWithZodSchema } from "../../helper/contextGenerator.js";
-import type { FlowChangeUpdate, OnStreamFn, Runner } from "../contract.js";
+import type { FlowChangeUpdate, OnStreamFn, Runner, ToolCallEvent } from "../contract.js";
 
 /**
  * The graph's state: the ControlState fields (configRef stays on the runner), the chat messages,
@@ -85,6 +85,9 @@ export class LangGraphRunner<S> implements Runner<S> {
             for (const update of Object.values(chunk) as GraphUpdate<S>[]) {
                 if (!update) continue;
                 const { change, next } = diffControlState(current, update);
+                // the hat that made the calls is the one worn before this update (a CF_changeHat reply comes with the new hat)
+                const toolCalls = toolCallEvents(update.messages, current.currentHat);
+                if (toolCalls.length > 0) change.toolCalls = toolCalls;
                 current = next;
                 if (Object.keys(change).length > 0) this.emit(change);
             }
@@ -132,9 +135,6 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
         const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...recentExchange(s.messages)];
-        console.log("MESSAGE LENGTH", messages.length, messages.reduce((prev, curr) => prev + curr.text.split(" ").length, 0))
-        console.log("MESSAGES", messages)
-//        console.log("MESSAGES", messages)
         const reply = await model.bindTools(tools).invoke(messages);
         // A reply cut off by the token limit has no tool calls, which would otherwise read as "done".
         const meta = reply.response_metadata as Record<string, unknown> | undefined;
@@ -288,6 +288,41 @@ function recentExchange(messages: BaseMessage[]): BaseMessage[] {
 }
 
 // ---------------------------------------------------------------- streaming
+
+/** The tool calls in an llm update and the tool replies in a runTool update, in message order. */
+function toolCallEvents(messages: GraphUpdate<unknown>["messages"], hatName: string): ToolCallEvent[] {
+    const events: ToolCallEvent[] = [];
+    for (const m of Array.isArray(messages) ? messages : []) {
+        if (AIMessage.isInstance(m)) {
+            // The reasoning belongs to the whole reply, so it rides on its first call only.
+            let reasoning = reasoningOf(m);
+            for (const call of m.tool_calls ?? []) {
+                const event: ToolCallEvent = { type: "call", id: call.id ?? "", hatName, toolName: call.name, params: call.args };
+                if (reasoning) event.reasoning = reasoning;
+                reasoning = undefined;
+                events.push(event);
+            }
+        } else if (ToolMessage.isInstance(m)) {
+            const response = typeof m.content === "string" ? m.content : JSON.stringify(m.content);
+            events.push({ type: "response", id: m.tool_call_id, hatName, toolName: m.name ?? "", response });
+        }
+    }
+    return events;
+}
+
+/**
+ * What the model thought before its tool calls: its thinking (Ollama and others put it in reasoning_content,
+ * only when thinking is on), then any text it wrote alongside the calls.
+ */
+function reasoningOf(m: AIMessage): string | undefined {
+    const thinking = m.additional_kwargs?.["reasoning_content"];
+    const text =
+        typeof m.content === "string"
+            ? m.content
+            : m.content.map((part) => (part.type === "text" && "text" in part ? String(part.text) : "")).join("");
+    const parts = [typeof thinking === "string" ? thinking : "", text].map((p) => p.trim()).filter(Boolean);
+    return parts.length > 0 ? parts.join("\n") : undefined;
+}
 
 /** The change one node update makes to the control state, and the control state after it. */
 function diffControlState<S>(

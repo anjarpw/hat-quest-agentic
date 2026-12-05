@@ -38,6 +38,27 @@ export type ArrayOps<U> = {
     takenIn: U[],
 }
 
+/** A tool call the model made, then the reply it got back; the two share the id. */
+export type ToolCallEvent =
+    | {
+        type: "call",
+        id: string,
+        hatName: string,
+        toolName: string,
+        params: unknown,
+        /** What the model thought or wrote before making this call; on the first call of a reply only. */
+        reasoning?: string
+    }
+    | {
+        type: "response",
+        id: string,
+        hatName: string,
+        toolName: string,
+        response: string
+    }
+
 export type FlowChangeUpdate<S> = Partial<{
     [K in keyof BaseControlState<S>]: ParamChanges<BaseControlState<S>[K]>
+} & {
+    toolCalls: ToolCallEvent[]
 }>

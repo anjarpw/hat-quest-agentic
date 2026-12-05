@@ -55,11 +55,17 @@ const runner = new DemoRunner(martConfig, llmModels);
 
 let lastState: MartState | undefined;
 
-// Each successful Mart call narrates itself (see Mart's narrator), and DemoRunner prints each new hat's context,
-// so the stream only reports hats, quests and memos.
+// Each successful Mart call narrates itself (see Mart's narrator), and DemoRunner prints each new hat's context;
+// the stream reports hats, tool calls with their replies, quests and memos.
 runner.registerStream((change) => {
     if (change.currentHat?.type === "before-after") {
         console.log(`\n🎩 hat: ${change.currentHat.before ?? "-"} -> ${change.currentHat.after}`);
+    }
+    for (const event of change.toolCalls ?? []) {
+        if (event.type === "call") {
+            if (event.reasoning) console.log(`  💭 ${event.reasoning.replace(/\n/g, "\n     ")}`);
+            console.log(`  🔧 ${event.toolName}(${JSON.stringify(event.params)})`);
+        } else console.log(`  ↩️  ${event.toolName}: ${event.response.replace(/\n/g, "\n     ")}`);
     }
     if (change.state?.type === "before-after" && change.state.after) lastState = change.state.after;
     if (change.questsInCheck?.type === "before-after") {
