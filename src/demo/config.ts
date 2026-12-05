@@ -124,7 +124,7 @@ const names = (tools: Tool<any, MartState>[]) => tools.map((t) => t.name);
 
 // ---------------------------------------------------------------- hats
 
-const initialState: MartState = new Mart(exampleItems()).snapshot();
+const initialState: MartState = new Mart(exampleItems(), null).snapshot();
 
 /** What the mart sells, by name: every hat refers to items this way. */
 const ITEM_LIST = `Items the mart sells (use these names in tool calls):
@@ -216,7 +216,7 @@ const prepare: Quest<MartState> = {
 const pay: Quest<MartState> = {
     name: "pay",
     description: "Show the total, take the payment, print the receipt, bag the items and close the sale",
-    requiredQuestNames: ["prepare"],
+    requiredQuestNames: ["scan", "prepare"],
     suggestedHatNames: [], // cashier, from recommendedQuestNames
     definitionOfDone: [
         "The total was shown and paid (by cash with change given if due, QRIS or card)",

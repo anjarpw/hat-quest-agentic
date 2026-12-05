@@ -138,12 +138,43 @@ export function paymentProgress(state: Readonly<MartState>) {
     };
 }
 
+const rupiah = (amount: number): string => `Rp ${amount.toLocaleString("en-US")}`;
+
+/** One log entry as a plain sentence, naming items by their human name. */
+export function narrate(state: Readonly<MartState>, entry: LogEntry): string {
+    const name = (sku: string) => itemOf(state, sku)?.name ?? sku;
+    switch (entry.action) {
+        case "scanItem": return `Scanned ${entry.quantity} × ${name(entry.sku)} into the basket.`;
+        case "placeCup": return `Placed a cup under the machine for a ${name(entry.sku)}.`;
+        case "brewCoffee": return `Brewed a ${name(entry.sku)} into the cup.`;
+        case "addSyrup": return `Added ${entry.syrupName} syrup to a ${name(entry.sku)}.`;
+        case "addIce": return `Added ice to a ${name(entry.sku)}.`;
+        case "sealLid": return `Sealed the lid on a ${name(entry.sku)}.`;
+        case "unwrapFood": return `Unwrapped a ${name(entry.sku)}.`;
+        case "reheatFood": return `Reheated a ${name(entry.sku)} in the microwave.`;
+        case "addCutlery": return `Added cutlery to a ${name(entry.sku)}.`;
+        case "showTotal": return `Showed the customer the total: ${rupiah(entry.total)}.`;
+        case "receiveCash": return `Received ${rupiah(entry.amount)} in cash.`;
+        case "giveChange": return `Gave ${rupiah(entry.change)} back in change.`;
+        case "payByQris": return `Took ${rupiah(entry.amount)} by QRIS.`;
+        case "tapCard": return `Took ${rupiah(entry.amount)} by card tap.`;
+        case "printReceipt": return "Printed the receipt.";
+        case "bagItems": return "Bagged the items.";
+        case "closeSale": return "Closed the sale.";
+    }
+}
+
 // ---- The class ----
+
+/** Receives one sentence per successful method call; null keeps the mart quiet. */
+export type Narrator = ((sentence: string) => void) | null;
+
+export const printNarrator: Narrator = (sentence) => console.log(`  🗣  ${sentence}`);
 
 export class Mart {
     readonly state: MartState;
 
-    constructor(items: Item[]) {
+    constructor(items: Item[], private readonly narrator: Narrator = printNarrator) {
         this.state = { items: items.map((i) => ({ ...i })), basket: [], activityLog: [] };
     }
 
@@ -152,8 +183,10 @@ export class Mart {
         return structuredClone(this.state);
     }
 
+    /** Records the entry and tells the narrator what happened, in words. */
     private log(entry: LogEntry): void {
         this.state.activityLog.push(entry);
+        this.narrator?.(narrate(this.state, entry));
     }
 
     /** The item with this name; throws, listing what is sold, when there is none. */

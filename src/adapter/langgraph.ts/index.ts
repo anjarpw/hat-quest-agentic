@@ -132,6 +132,7 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
         const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...s.messages];
+//        console.log("MESSAGES", messages)
         const reply = await model.bindTools(tools).invoke(messages);
         return { messages: [reply] };
     }
@@ -139,6 +140,7 @@ export class LangGraphRunner<S> implements Runner<S> {
     /** Terminate, or run the tool calls of the last message. */
     private routeAfterLlm(s: GraphState<S>): "runTool" | typeof END {
         const last = s.messages.at(-1);
+        console.log("LAST MESSAGE", last)
         return last && AIMessage.isInstance(last) && (last.tool_calls?.length ?? 0) > 0 ? "runTool" : END;
     }
 
