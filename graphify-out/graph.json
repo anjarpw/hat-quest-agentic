@@ -4,303 +4,43 @@
   "graph": {},
   "nodes": [
     {
-      "id": "src_adapter_contract_arrayops",
-      "label": "ArrayOps",
+      "id": "src_helper_composer_configcomposer",
+      "label": "ConfigComposer",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "arrayops",
-      "source_file": "src/adapter/contract.ts",
-      "source_location": "L35"
-    },
-    {
-      "id": "src_adapter_contract_flowchangeupdate",
-      "label": "FlowChangeUpdate",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "flowchangeupdate",
-      "source_file": "src/adapter/contract.ts",
-      "source_location": "L41"
-    },
-    {
-      "id": "src_adapter_contract_paramchanges",
-      "label": "ParamChanges",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "paramchanges",
-      "source_file": "src/adapter/contract.ts",
+      "norm_label": "configcomposer",
+      "source_file": "src/helper/composer.ts",
       "source_location": "L16"
     },
     {
-      "id": "src_adapter_contract_runner",
-      "label": "Runner",
+      "id": "src_helper_composer_hatcomposer",
+      "label": "HatComposer",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "runner",
-      "source_file": "src/adapter/contract.ts",
-      "source_location": "L3"
+      "norm_label": "hatcomposer",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L12"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_graphstate",
-      "label": "GraphState",
+      "id": "src_helper_composer_samplestate",
+      "label": "SampleState",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "graphstate",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L40"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_graphupdate",
-      "label": "GraphUpdate",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "graphupdate",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L41"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_step",
-      "label": "Step",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "step",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L196"
-    },
-    {
-      "id": "src_helper_controlflow_changehatparams",
-      "label": "ChangeHatParams",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "changehatparams",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "src_helper_controlflow_markquestascompletedparams",
-      "label": "MarkQuestAsCompletedParams",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "markquestascompletedparams",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L51"
-    },
-    {
-      "id": "src_models_index_basecontrolstate",
-      "label": "BaseControlState",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "basecontrolstate",
-      "source_file": "src/models/index.ts",
-      "source_location": "L20"
-    },
-    {
-      "id": "src_models_index_config",
-      "label": "Config",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "config",
-      "source_file": "src/models/index.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "src_models_index_controlstate",
-      "label": "ControlState",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "controlstate",
-      "source_file": "src/models/index.ts",
-      "source_location": "L28"
-    },
-    {
-      "id": "src_models_index_controltool",
-      "label": "ControlTool",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "controltool",
-      "source_file": "src/models/index.ts",
-      "source_location": "L33"
-    },
-    {
-      "id": "src_models_index_memo",
-      "label": "Memo",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "memo",
-      "source_file": "src/models/index.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_models_misc_hat",
-      "label": "Hat",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "hat",
-      "source_file": "src/models/misc.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_models_misc_quest",
-      "label": "Quest",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "quest",
-      "source_file": "src/models/misc.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_models_tools_postcheck",
-      "label": "PostCheck",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "postcheck",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L31"
-    },
-    {
-      "id": "src_models_tools_postcheckparams",
-      "label": "PostCheckParams",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "postcheckparams",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "src_models_tools_precheck",
-      "label": "PreCheck",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "precheck",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L30"
-    },
-    {
-      "id": "src_models_tools_precheckparams",
-      "label": "PreCheckParams",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "precheckparams",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_models_tools_tool",
-      "label": "Tool",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "tool",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L33"
-    },
-    {
-      "id": "src_models_tools_toolinvocationverdict",
-      "label": "ToolInvocationVerdict",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "toolinvocationverdict",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_models_tools_toolresult",
-      "label": "ToolResult",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "toolresult",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L2"
+      "norm_label": "samplestate",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L104"
     },
     {
       "id": "src_demo_config_itemparams",
@@ -316,43 +56,30 @@
       "source_location": "L59"
     },
     {
-      "id": "src_helper_composer_configcomposer",
-      "label": "ConfigComposer",
+      "id": "src_adapter_contract_onstreamfn",
+      "label": "OnStreamFn",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 5,
-      "community_name": "composer.ts",
+      "community_name": "LangGraphRunner",
       "file_type": "code",
-      "norm_label": "configcomposer",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L16"
+      "norm_label": "onstreamfn",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L14"
     },
     {
-      "id": "src_helper_composer_hatcomposer",
-      "label": "HatComposer",
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner",
+      "label": "LangGraphRunner",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 5,
-      "community_name": "composer.ts",
+      "community_name": "LangGraphRunner",
       "file_type": "code",
-      "norm_label": "hatcomposer",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L12"
-    },
-    {
-      "id": "src_helper_composer_samplestate",
-      "label": "SampleState",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "samplestate",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L104"
+      "norm_label": "langgraphrunner",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L46"
     },
     {
       "id": "src_demo_mart_action",
@@ -379,6 +106,19 @@
       "norm_label": "basketline",
       "source_file": "src/demo/mart.ts",
       "source_location": "L20"
+    },
+    {
+      "id": "src_demo_mart_basketlisting",
+      "label": "BasketListing",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "mart.ts",
+      "file_type": "code",
+      "norm_label": "basketlisting",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L107"
     },
     {
       "id": "src_demo_mart_item",
@@ -443,7 +183,7 @@
       "file_type": "code",
       "norm_label": "mart",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L174"
+      "source_location": "L193"
     },
     {
       "id": "src_demo_mart_narrator",
@@ -456,7 +196,7 @@
       "file_type": "code",
       "norm_label": "narrator",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L170"
+      "source_location": "L189"
     },
     {
       "id": "src_demo_index_demorunner",
@@ -469,7 +209,7 @@
       "file_type": "code",
       "norm_label": "demorunner",
       "source_file": "src/demo/index.ts",
-      "source_location": "L22"
+      "source_location": "L37"
     },
     {
       "id": "src_demo_mart_martstate",
@@ -485,198 +225,363 @@
       "source_location": "L39"
     },
     {
-      "id": "src_adapter_contract_onstreamfn",
-      "label": "OnStreamFn",
+      "id": "src_adapter_contract_arrayops",
+      "label": "ArrayOps",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": "onstreamfn",
-      "source_file": "src/adapter/contract.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner",
-      "label": "LangGraphRunner",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": "langgraphrunner",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L46"
-    },
-    {
-      "id": "src_adapter_contract_runner_generatecontext",
-      "label": ".generateContext()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
       "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": ".generatecontext()",
+      "norm_label": "arrayops",
       "source_file": "src/adapter/contract.ts",
+      "source_location": "L35"
+    },
+    {
+      "id": "src_adapter_contract_flowchangeupdate",
+      "label": "FlowChangeUpdate",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "flowchangeupdate",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L41"
+    },
+    {
+      "id": "src_adapter_contract_paramchanges",
+      "label": "ParamChanges",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "paramchanges",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L16"
+    },
+    {
+      "id": "src_adapter_contract_runner",
+      "label": "Runner",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "runner",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_graphstate",
+      "label": "GraphState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "graphstate",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L40"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_graphupdate",
+      "label": "GraphUpdate",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "graphupdate",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L41"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_step",
+      "label": "Step",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "step",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L210"
+    },
+    {
+      "id": "src_helper_controlflow_changehatparams",
+      "label": "ChangeHatParams",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "changehatparams",
+      "source_file": "src/helper/controlFlow.ts",
       "source_location": "L8"
     },
     {
-      "id": "src_adapter_contract_runner_registerstream",
-      "label": ".registerStream()",
+      "id": "src_helper_controlflow_markquestascompletedparams",
+      "label": "MarkQuestAsCompletedParams",
       "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 8,
       "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": ".registerstream()",
-      "source_file": "src/adapter/contract.ts",
+      "norm_label": "markquestascompletedparams",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L51"
+    },
+    {
+      "id": "src_models_index_basecontrolstate",
+      "label": "BaseControlState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "basecontrolstate",
+      "source_file": "src/models/index.ts",
+      "source_location": "L20"
+    },
+    {
+      "id": "src_models_index_config",
+      "label": "Config",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "config",
+      "source_file": "src/models/index.ts",
       "source_location": "L6"
     },
     {
-      "id": "src_adapter_contract_runner_run",
-      "label": ".run()",
+      "id": "src_models_index_controlstate",
+      "label": "ControlState",
       "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 8,
       "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": ".run()",
-      "source_file": "src/adapter/contract.ts",
-      "source_location": "L11"
+      "norm_label": "controlstate",
+      "source_file": "src/models/index.ts",
+      "source_location": "L28"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_mergeresult",
-      "label": "mergeResult()",
+      "id": "src_models_index_controltool",
+      "label": "ControlTool",
       "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 8,
       "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": "mergeresult()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L251"
+      "norm_label": "controltool",
+      "source_file": "src/models/index.ts",
+      "source_location": "L33"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_rundomaintool",
-      "label": "runDomainTool()",
+      "id": "src_models_index_memo",
+      "label": "Memo",
       "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 8,
       "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": "rundomaintool()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L214"
+      "norm_label": "memo",
+      "source_file": "src/models/index.ts",
+      "source_location": "L14"
     },
     {
-      "id": "src_helper_applyresult_applyresult",
-      "label": "applyResult()",
+      "id": "src_models_misc_hat",
+      "label": "Hat",
       "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 8,
       "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": "applyresult()",
-      "source_file": "src/helper/applyResult.ts",
-      "source_location": "L4"
+      "norm_label": "hat",
+      "source_file": "src/models/misc.ts",
+      "source_location": "L1"
     },
     {
-      "id": "src_helper_contextgenerator_describequest",
-      "label": "describeQuest()",
+      "id": "src_models_misc_quest",
+      "label": "Quest",
       "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "community": 3,
+      "community": 8,
       "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": "describequest()",
-      "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L79"
-    },
-    {
-      "id": "src_helper_contextgenerator_generatecontextbydefault",
-      "label": "generateContextByDefault()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "generatecontextbydefault()",
-      "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L12"
-    },
-    {
-      "id": "src_helper_contextgenerator_getexposedtools",
-      "label": "getExposedTools()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "getexposedtools()",
-      "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L99"
-    },
-    {
-      "id": "src_helper_contextgenerator_getflowcontroltoolswithzodschema",
-      "label": "getFlowControlToolsWithZodSchema()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "getflowcontroltoolswithzodschema()",
-      "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L108"
-    },
-    {
-      "id": "src_helper_contextgenerator_ismemoforhat",
-      "label": "isMemoForHat()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "ismemoforhat()",
-      "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L94"
-    },
-    {
-      "id": "src_helper_controlflow_generateaddmemo",
-      "label": "generateAddMemo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "generateaddmemo()",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L37"
-    },
-    {
-      "id": "src_helper_controlflow_generatechangehat",
-      "label": "generateChangeHat()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "langgraph.ts/index.ts",
-      "file_type": "code",
-      "norm_label": "generatechangehat()",
-      "source_file": "src/helper/controlFlow.ts",
+      "norm_label": "quest",
+      "source_file": "src/models/misc.ts",
       "source_location": "L9"
     },
     {
-      "id": "src_helper_controlflow_generatemarkquestascompleted",
-      "label": "generateMarkQuestAsCompleted()",
+      "id": "src_models_tools_postcheck",
+      "label": "PostCheck",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "postcheck",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L31"
+    },
+    {
+      "id": "src_models_tools_postcheckparams",
+      "label": "PostCheckParams",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "postcheckparams",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "src_models_tools_precheck",
+      "label": "PreCheck",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "precheck",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L30"
+    },
+    {
+      "id": "src_models_tools_precheckparams",
+      "label": "PreCheckParams",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "precheckparams",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_models_tools_tool",
+      "label": "Tool",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "tool",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L33"
+    },
+    {
+      "id": "src_models_tools_toolinvocationverdict",
+      "label": "ToolInvocationVerdict",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "toolinvocationverdict",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_models_tools_toolresult",
+      "label": "ToolResult",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "toolresult",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L2"
+    },
+    {
+      "id": "src_helper_composer_assertnoquestcycle",
+      "label": "assertNoQuestCycle()",
       "_callable": true,
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "generatemarkquestascompleted()",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L53"
+      "norm_label": "assertnoquestcycle()",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L88"
+    },
+    {
+      "id": "src_helper_composer_configcomposer_addhat",
+      "label": ".addHat()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": ".addhat()",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L29"
+    },
+    {
+      "id": "src_helper_composer_configcomposer_addquest",
+      "label": ".addQuest()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": ".addquest()",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L35"
+    },
+    {
+      "id": "src_helper_composer_configcomposer_appendtools",
+      "label": ".appendTools()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": ".appendtools()",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "src_helper_composer_configcomposer_build",
+      "label": ".build()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": ".build()",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L42"
     },
     {
       "id": "src_demo_config_martfrom",
@@ -748,7 +653,7 @@
       "file_type": "code",
       "norm_label": ".listitems()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L200"
+      "source_location": "L219"
     },
     {
       "id": "src_demo_mart_mart_snapshot",
@@ -760,67 +665,211 @@
       "file_type": "code",
       "norm_label": ".snapshot()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L182"
+      "source_location": "L201"
     },
     {
-      "id": "src_helper_composer_assertnoquestcycle",
-      "label": "assertNoQuestCycle()",
+      "id": "src_adapter_langgraph_ts_index_diffcontrolstate",
+      "label": "diffControlState()",
       "_callable": true,
       "_origin": "ast",
       "community": 5,
-      "community_name": "composer.ts",
+      "community_name": "LangGraphRunner",
       "file_type": "code",
-      "norm_label": "assertnoquestcycle()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L88"
+      "norm_label": "diffcontrolstate()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L293"
     },
     {
-      "id": "src_helper_composer_configcomposer_addhat",
-      "label": ".addHat()",
+      "id": "src_adapter_langgraph_ts_index_graphannotation",
+      "label": "graphAnnotation()",
       "_callable": true,
       "_origin": "ast",
       "community": 5,
-      "community_name": "composer.ts",
+      "community_name": "LangGraphRunner",
       "file_type": "code",
-      "norm_label": ".addhat()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L29"
+      "norm_label": "graphannotation()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L27"
     },
     {
-      "id": "src_helper_composer_configcomposer_addquest",
-      "label": ".addQuest()",
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_adjusthat",
+      "label": ".adjustHat()",
       "_callable": true,
       "_origin": "ast",
       "community": 5,
-      "community_name": "composer.ts",
+      "community_name": "LangGraphRunner",
       "file_type": "code",
-      "norm_label": ".addquest()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L35"
+      "norm_label": ".adjusthat()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L117"
     },
     {
-      "id": "src_helper_composer_configcomposer_appendtools",
-      "label": ".appendTools()",
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_buildgraph",
+      "label": ".buildGraph()",
       "_callable": true,
       "_origin": "ast",
       "community": 5,
-      "community_name": "composer.ts",
+      "community_name": "LangGraphRunner",
       "file_type": "code",
-      "norm_label": ".appendtools()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L21"
+      "norm_label": ".buildgraph()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L95"
     },
     {
-      "id": "src_helper_composer_configcomposer_build",
-      "label": ".build()",
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_constructor",
+      "label": ".constructor()",
       "_callable": true,
       "_origin": "ast",
       "community": 5,
-      "community_name": "composer.ts",
+      "community_name": "LangGraphRunner",
       "file_type": "code",
-      "norm_label": ".build()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L42"
+      "norm_label": ".constructor()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L50"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_controlstateof",
+      "label": ".controlStateOf()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".controlstateof()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L192"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_emit",
+      "label": ".emit()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".emit()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L203"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_generatecontext",
+      "label": ".generateContext()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".generatecontext()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L60"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_llm",
+      "label": ".llm()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".llm()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L123"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_query",
+      "label": ".query()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".query()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L112"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_registerstream",
+      "label": ".registerStream()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".registerstream()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L55"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_routeafterllm",
+      "label": ".routeAfterLlm()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".routeafterllm()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L154"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_run",
+      "label": ".run()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".run()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L65"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_langgraphrunner_runtool",
+      "label": ".runTool()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": ".runtool()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L160"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_recentexchange",
+      "label": "recentExchange()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": "recentexchange()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L283"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_runcontroltool",
+      "label": "runControlTool()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": "runcontroltool()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L213"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index_tooldefinition",
+      "label": "toolDefinition()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 5,
+      "community_name": "LangGraphRunner",
+      "file_type": "code",
+      "norm_label": "tooldefinition()",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L275"
     },
     {
       "id": "src_demo_mart_basketquantity",
@@ -832,7 +881,7 @@
       "file_type": "code",
       "norm_label": "basketquantity()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L106"
+      "source_location": "L125"
     },
     {
       "id": "src_demo_mart_baskettotal",
@@ -844,7 +893,7 @@
       "file_type": "code",
       "norm_label": "baskettotal()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L110"
+      "source_location": "L129"
     },
     {
       "id": "src_demo_mart_currentsale",
@@ -880,7 +929,7 @@
       "file_type": "code",
       "norm_label": "exampleitems()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L337"
+      "source_location": "L368"
     },
     {
       "id": "src_demo_mart_find",
@@ -904,7 +953,7 @@
       "file_type": "code",
       "norm_label": "isready()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L114"
+      "source_location": "L133"
     },
     {
       "id": "src_demo_mart_itemnamed",
@@ -952,7 +1001,7 @@
       "file_type": "code",
       "norm_label": ".addcutlery()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L235"
+      "source_location": "L265"
     },
     {
       "id": "src_demo_mart_mart_addice",
@@ -964,7 +1013,7 @@
       "file_type": "code",
       "norm_label": ".addice()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L230"
+      "source_location": "L260"
     },
     {
       "id": "src_demo_mart_mart_addsyrup",
@@ -976,7 +1025,7 @@
       "file_type": "code",
       "norm_label": ".addsyrup()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L226"
+      "source_location": "L256"
     },
     {
       "id": "src_demo_mart_mart_bagitems",
@@ -988,7 +1037,7 @@
       "file_type": "code",
       "norm_label": ".bagitems()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L312"
+      "source_location": "L343"
     },
     {
       "id": "src_demo_mart_mart_brewcoffee",
@@ -1000,7 +1049,7 @@
       "file_type": "code",
       "norm_label": ".brewcoffee()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L225"
+      "source_location": "L255"
     },
     {
       "id": "src_demo_mart_mart_closesale",
@@ -1012,7 +1061,7 @@
       "file_type": "code",
       "norm_label": ".closesale()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L320"
+      "source_location": "L351"
     },
     {
       "id": "src_demo_mart_mart_constructor",
@@ -1024,7 +1073,7 @@
       "file_type": "code",
       "norm_label": ".constructor()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L177"
+      "source_location": "L196"
     },
     {
       "id": "src_demo_mart_mart_givechange",
@@ -1036,7 +1085,7 @@
       "file_type": "code",
       "norm_label": ".givechange()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L288"
+      "source_location": "L319"
     },
     {
       "id": "src_demo_mart_mart_itemnamed",
@@ -1048,7 +1097,7 @@
       "file_type": "code",
       "norm_label": ".itemnamed()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L193"
+      "source_location": "L212"
     },
     {
       "id": "src_demo_mart_mart_log",
@@ -1060,7 +1109,7 @@
       "file_type": "code",
       "norm_label": ".log()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L187"
+      "source_location": "L206"
     },
     {
       "id": "src_demo_mart_mart_paybyqris",
@@ -1072,7 +1121,7 @@
       "file_type": "code",
       "norm_label": ".paybyqris()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L296"
+      "source_location": "L327"
     },
     {
       "id": "src_demo_mart_mart_placecup",
@@ -1084,7 +1133,7 @@
       "file_type": "code",
       "norm_label": ".placecup()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L224"
+      "source_location": "L254"
     },
     {
       "id": "src_demo_mart_mart_prepare",
@@ -1096,7 +1145,7 @@
       "file_type": "code",
       "norm_label": ".prepare()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L241"
+      "source_location": "L271"
     },
     {
       "id": "src_demo_mart_mart_printreceipt",
@@ -1108,7 +1157,7 @@
       "file_type": "code",
       "norm_label": ".printreceipt()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L304"
+      "source_location": "L335"
     },
     {
       "id": "src_demo_mart_mart_readytopay",
@@ -1120,7 +1169,7 @@
       "file_type": "code",
       "norm_label": ".readytopay()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L328"
+      "source_location": "L359"
     },
     {
       "id": "src_demo_mart_mart_receivecash",
@@ -1132,7 +1181,7 @@
       "file_type": "code",
       "norm_label": ".receivecash()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L282"
+      "source_location": "L313"
     },
     {
       "id": "src_demo_mart_mart_reheatfood",
@@ -1144,7 +1193,7 @@
       "file_type": "code",
       "norm_label": ".reheatfood()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L234"
+      "source_location": "L264"
     },
     {
       "id": "src_demo_mart_mart_scanitem",
@@ -1156,7 +1205,7 @@
       "file_type": "code",
       "norm_label": ".scanitem()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L206"
+      "source_location": "L236"
     },
     {
       "id": "src_demo_mart_mart_seallid",
@@ -1168,7 +1217,19 @@
       "file_type": "code",
       "norm_label": ".seallid()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L231"
+      "source_location": "L261"
+    },
+    {
+      "id": "src_demo_mart_mart_showscanneditemsinbasket",
+      "label": ".showScannedItemsInBasket()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "mart.ts",
+      "file_type": "code",
+      "norm_label": ".showscanneditemsinbasket()",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L224"
     },
     {
       "id": "src_demo_mart_mart_showtotal",
@@ -1180,7 +1241,7 @@
       "file_type": "code",
       "norm_label": ".showtotal()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L274"
+      "source_location": "L305"
     },
     {
       "id": "src_demo_mart_mart_tapcard",
@@ -1192,7 +1253,7 @@
       "file_type": "code",
       "norm_label": ".tapcard()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L300"
+      "source_location": "L331"
     },
     {
       "id": "src_demo_mart_mart_unwrapfood",
@@ -1204,7 +1265,7 @@
       "file_type": "code",
       "norm_label": ".unwrapfood()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L233"
+      "source_location": "L263"
     },
     {
       "id": "src_demo_mart_narrate",
@@ -1216,7 +1277,7 @@
       "file_type": "code",
       "norm_label": "narrate()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L144"
+      "source_location": "L163"
     },
     {
       "id": "src_demo_mart_paymentprogress",
@@ -1228,7 +1289,7 @@
       "file_type": "code",
       "norm_label": "paymentprogress()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L125"
+      "source_location": "L144"
     },
     {
       "id": "src_demo_mart_pendingpreparation",
@@ -1240,7 +1301,7 @@
       "file_type": "code",
       "norm_label": "pendingpreparation()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L121"
+      "source_location": "L140"
     },
     {
       "id": "src_demo_mart_printnarrator",
@@ -1252,7 +1313,7 @@
       "file_type": "code",
       "norm_label": "printnarrator()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L172"
+      "source_location": "L191"
     },
     {
       "id": "src_demo_mart_rupiah",
@@ -1264,7 +1325,19 @@
       "file_type": "code",
       "norm_label": "rupiah()",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L141"
+      "source_location": "L160"
+    },
+    {
+      "id": "src_demo_mart_scanneditems",
+      "label": "scannedItems()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "mart.ts",
+      "file_type": "code",
+      "norm_label": "scanneditems()",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L118"
     },
     {
       "id": "src_demo_mart_stepcount",
@@ -1288,7 +1361,7 @@
       "file_type": "code",
       "norm_label": ".generatecontext()",
       "source_file": "src/demo/index.ts",
-      "source_location": "L25"
+      "source_location": "L40"
     },
     {
       "id": "src_demo_index_ollama",
@@ -1300,199 +1373,175 @@
       "file_type": "code",
       "norm_label": "ollama()",
       "source_file": "src/demo/index.ts",
-      "source_location": "L14"
+      "source_location": "L28"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_diffcontrolstate",
-      "label": "diffControlState()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": "diffcontrolstate()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L268"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_graphannotation",
-      "label": "graphAnnotation()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": "graphannotation()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L27"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_adjusthat",
-      "label": ".adjustHat()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".adjusthat()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L117"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_buildgraph",
-      "label": ".buildGraph()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".buildgraph()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L95"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L50"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_controlstateof",
-      "label": ".controlStateOf()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".controlstateof()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L178"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_emit",
-      "label": ".emit()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".emit()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L189"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_generatecontext",
+      "id": "src_adapter_contract_runner_generatecontext",
       "label": ".generateContext()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "LangGraphRunner",
+      "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
       "norm_label": ".generatecontext()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L60"
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L8"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_llm",
-      "label": ".llm()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".llm()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L123"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_query",
-      "label": ".query()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".query()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L112"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_registerstream",
+      "id": "src_adapter_contract_runner_registerstream",
       "label": ".registerStream()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "LangGraphRunner",
+      "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
       "norm_label": ".registerstream()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L55"
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L6"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_routeafterllm",
-      "label": ".routeAfterLlm()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "LangGraphRunner",
-      "file_type": "code",
-      "norm_label": ".routeafterllm()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L140"
-    },
-    {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_run",
+      "id": "src_adapter_contract_runner_run",
       "label": ".run()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "LangGraphRunner",
+      "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
       "norm_label": ".run()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L65"
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L11"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_langgraphrunner_runtool",
-      "label": ".runTool()",
+      "id": "src_adapter_langgraph_ts_index_mergeresult",
+      "label": "mergeResult()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "LangGraphRunner",
+      "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": ".runtool()",
+      "norm_label": "mergeresult()",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L146"
+      "source_location": "L265"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_runcontroltool",
-      "label": "runControlTool()",
+      "id": "src_adapter_langgraph_ts_index_rundomaintool",
+      "label": "runDomainTool()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "LangGraphRunner",
+      "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": "runcontroltool()",
+      "norm_label": "rundomaintool()",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L199"
+      "source_location": "L228"
     },
     {
-      "id": "src_adapter_langgraph_ts_index_tooldefinition",
-      "label": "toolDefinition()",
+      "id": "src_helper_applyresult_applyresult",
+      "label": "applyResult()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "LangGraphRunner",
+      "community_name": "langgraph.ts/index.ts",
       "file_type": "code",
-      "norm_label": "tooldefinition()",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L261"
+      "norm_label": "applyresult()",
+      "source_file": "src/helper/applyResult.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "src_helper_contextgenerator_describequest",
+      "label": "describeQuest()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "describequest()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L79"
+    },
+    {
+      "id": "src_helper_contextgenerator_generatecontextbydefault",
+      "label": "generateContextByDefault()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "generatecontextbydefault()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L12"
+    },
+    {
+      "id": "src_helper_contextgenerator_getexposedtools",
+      "label": "getExposedTools()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "getexposedtools()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L102"
+    },
+    {
+      "id": "src_helper_contextgenerator_getflowcontroltoolswithzodschema",
+      "label": "getFlowControlToolsWithZodSchema()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "getflowcontroltoolswithzodschema()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L111"
+    },
+    {
+      "id": "src_helper_contextgenerator_ismemoforhat",
+      "label": "isMemoForHat()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "ismemoforhat()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L97"
+    },
+    {
+      "id": "src_helper_controlflow_generateaddmemo",
+      "label": "generateAddMemo()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "generateaddmemo()",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L37"
+    },
+    {
+      "id": "src_helper_controlflow_generatechangehat",
+      "label": "generateChangeHat()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "generatechangehat()",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_helper_controlflow_generatemarkquestascompleted",
+      "label": "generateMarkQuestAsCompleted()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "generatemarkquestascompleted()",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L53"
     },
     {
       "id": "tsconfig",
@@ -2200,92 +2249,103 @@
       "source_location": "L32"
     },
     {
-      "id": "src_adapter_contract",
-      "label": "contract.ts",
+      "id": "src_helper_composer",
+      "label": "composer.ts",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "contract.ts",
-      "source_file": "src/adapter/contract.ts",
+      "norm_label": "composer.ts",
+      "source_file": "src/helper/composer.ts",
       "source_location": "L1"
     },
     {
-      "id": "src_adapter_langgraph_ts_index",
-      "label": "langgraph.ts/index.ts",
+      "id": "src_helper_composer_hat1composer",
+      "label": "hat1Composer",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "langgraph.ts/index.ts",
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L1"
+      "norm_label": "hat1composer",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L140"
     },
     {
-      "id": "src_helper_applyresult",
-      "label": "applyResult.ts",
+      "id": "src_helper_composer_hat2composer",
+      "label": "hat2Composer",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "applyresult.ts",
-      "source_file": "src/helper/applyResult.ts",
-      "source_location": "L1"
+      "norm_label": "hat2composer",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L149"
     },
     {
-      "id": "src_helper_contextgenerator",
-      "label": "contextGenerator.ts",
+      "id": "src_helper_composer_hat3composer",
+      "label": "hat3Composer",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "contextgenerator.ts",
-      "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L1"
+      "norm_label": "hat3composer",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L163"
     },
     {
-      "id": "src_helper_controlflow",
-      "label": "controlFlow.ts",
+      "id": "src_helper_composer_initialstate",
+      "label": "initialState",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "controlflow.ts",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L1"
+      "norm_label": "initialstate",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L110"
     },
     {
-      "id": "src_models_index",
-      "label": "models/index.ts",
+      "id": "src_helper_composer_quest1",
+      "label": "quest1",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "models/index.ts",
-      "source_file": "src/models/index.ts",
-      "source_location": "L1"
+      "norm_label": "quest1",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L171"
     },
     {
-      "id": "src_models_misc",
-      "label": "misc.ts",
+      "id": "src_helper_composer_quest2",
+      "label": "quest2",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "misc.ts",
-      "source_file": "src/models/misc.ts",
-      "source_location": "L1"
+      "norm_label": "quest2",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L180"
     },
     {
-      "id": "src_models_tools",
-      "label": "tools.ts",
+      "id": "src_helper_composer_sampleconfig",
+      "label": "sampleConfig",
       "_origin": "ast",
       "community": 3,
-      "community_name": "langgraph.ts/index.ts",
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "tools.ts",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L1"
+      "norm_label": "sampleconfig",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L189"
+    },
+    {
+      "id": "src_helper_composer_tools",
+      "label": "tools",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": "tools",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L112"
     },
     {
       "id": "src_demo_config",
@@ -2464,105 +2524,6 @@
       "source_location": "L61"
     },
     {
-      "id": "src_helper_composer",
-      "label": "composer.ts",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "composer.ts",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_helper_composer_hat1composer",
-      "label": "hat1Composer",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "hat1composer",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L140"
-    },
-    {
-      "id": "src_helper_composer_hat2composer",
-      "label": "hat2Composer",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "hat2composer",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L149"
-    },
-    {
-      "id": "src_helper_composer_hat3composer",
-      "label": "hat3Composer",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "hat3composer",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L163"
-    },
-    {
-      "id": "src_helper_composer_initialstate",
-      "label": "initialState",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "initialstate",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L110"
-    },
-    {
-      "id": "src_helper_composer_quest1",
-      "label": "quest1",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "quest1",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L171"
-    },
-    {
-      "id": "src_helper_composer_quest2",
-      "label": "quest2",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "quest2",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L180"
-    },
-    {
-      "id": "src_helper_composer_sampleconfig",
-      "label": "sampleConfig",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "sampleconfig",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L189"
-    },
-    {
-      "id": "src_helper_composer_tools",
-      "label": "tools",
-      "_origin": "ast",
-      "community": 5,
-      "community_name": "composer.ts",
-      "file_type": "code",
-      "norm_label": "tools",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L112"
-    },
-    {
       "id": "src_demo_mart",
       "label": "mart.ts",
       "_origin": "ast",
@@ -2618,6 +2579,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_demo_index_env",
+      "label": "env",
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "demo/index.ts",
+      "file_type": "code",
+      "norm_label": "env",
+      "source_file": "src/demo/index.ts",
+      "source_location": "L18"
+    },
+    {
       "id": "src_demo_index_lastentry",
       "label": "lastEntry",
       "_origin": "ast",
@@ -2626,7 +2598,7 @@
       "file_type": "code",
       "norm_label": "lastentry",
       "source_file": "src/demo/index.ts",
-      "source_location": "L66"
+      "source_location": "L81"
     },
     {
       "id": "src_demo_index_llmmodels",
@@ -2637,7 +2609,7 @@
       "file_type": "code",
       "norm_label": "llmmodels",
       "source_file": "src/demo/index.ts",
-      "source_location": "L16"
+      "source_location": "L30"
     },
     {
       "id": "src_demo_index_runner",
@@ -2648,7 +2620,7 @@
       "file_type": "code",
       "norm_label": "runner",
       "source_file": "src/demo/index.ts",
-      "source_location": "L39"
+      "source_location": "L54"
     },
     {
       "id": "src_demo_index_started",
@@ -2659,7 +2631,7 @@
       "file_type": "code",
       "norm_label": "started",
       "source_file": "src/demo/index.ts",
-      "source_location": "L62"
+      "source_location": "L77"
     },
     {
       "id": "ref_langchain_ollama",
@@ -2671,6 +2643,94 @@
       "norm_label": "@langchain/ollama",
       "source_file": "package.json",
       "source_location": "L37"
+    },
+    {
+      "id": "src_adapter_contract",
+      "label": "contract.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "contract.ts",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_adapter_langgraph_ts_index",
+      "label": "langgraph.ts/index.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "langgraph.ts/index.ts",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_helper_applyresult",
+      "label": "applyResult.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "applyresult.ts",
+      "source_file": "src/helper/applyResult.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_helper_contextgenerator",
+      "label": "contextGenerator.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "contextgenerator.ts",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_helper_controlflow",
+      "label": "controlFlow.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "controlflow.ts",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_models_index",
+      "label": "models/index.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "models/index.ts",
+      "source_file": "src/models/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_models_misc",
+      "label": "misc.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "misc.ts",
+      "source_file": "src/models/misc.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_models_tools",
+      "label": "tools.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "langgraph.ts/index.ts",
+      "file_type": "code",
+      "norm_label": "tools.ts",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L1"
     }
   ],
   "links": [
@@ -2807,6 +2867,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_adapter_langgraph_ts_index_langgraphrunner_llm",
+      "target": "src_adapter_langgraph_ts_index_recentexchange",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L135",
+      "weight": 1.0
+    },
+    {
       "source": "src_adapter_langgraph_ts_index_langgraphrunner_run",
       "target": "src_adapter_langgraph_ts_index_langgraphrunner_buildgraph",
       "relation": "calls",
@@ -2851,7 +2923,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L150",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -2863,7 +2935,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L156",
+      "source_location": "L170",
       "weight": 1.0
     },
     {
@@ -2875,7 +2947,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L160",
+      "source_location": "L174",
       "weight": 1.0
     },
     {
@@ -2887,7 +2959,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L215",
+      "source_location": "L229",
       "weight": 1.0
     },
     {
@@ -2899,7 +2971,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L233",
+      "source_location": "L247",
       "weight": 1.0
     },
     {
@@ -2935,7 +3007,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/index.ts",
-      "source_location": "L26",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -2947,7 +3019,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L107",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -2959,7 +3031,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L111",
+      "source_location": "L130",
       "weight": 1.0
     },
     {
@@ -2995,7 +3067,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L115",
+      "source_location": "L134",
       "weight": 1.0
     },
     {
@@ -3007,7 +3079,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L117",
+      "source_location": "L136",
       "weight": 1.0
     },
     {
@@ -3019,7 +3091,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L117",
+      "source_location": "L136",
       "weight": 1.0
     },
     {
@@ -3031,7 +3103,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L117",
+      "source_location": "L136",
       "weight": 1.0
     },
     {
@@ -3067,7 +3139,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L235",
+      "source_location": "L265",
       "weight": 1.0
     },
     {
@@ -3079,7 +3151,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L230",
+      "source_location": "L260",
       "weight": 1.0
     },
     {
@@ -3091,7 +3163,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L228",
+      "source_location": "L258",
       "weight": 1.0
     },
     {
@@ -3103,7 +3175,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L313",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -3115,7 +3187,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L316",
+      "source_location": "L347",
       "weight": 1.0
     },
     {
@@ -3127,7 +3199,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L225",
+      "source_location": "L255",
       "weight": 1.0
     },
     {
@@ -3139,7 +3211,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L321",
+      "source_location": "L352",
       "weight": 1.0
     },
     {
@@ -3151,11 +3223,35 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L322",
+      "source_location": "L353",
       "weight": 1.0
     },
     {
       "source": "src_demo_mart_mart_closesale",
+      "target": "src_demo_mart_mart_log",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L355",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart_givechange",
+      "target": "src_demo_mart_paymentprogress",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L320",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart_givechange",
       "target": "src_demo_mart_mart_log",
       "relation": "calls",
       "_origin": "ast",
@@ -3167,30 +3263,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_demo_mart_mart_givechange",
-      "target": "src_demo_mart_paymentprogress",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L289",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart_mart_givechange",
-      "target": "src_demo_mart_mart_log",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L293",
-      "weight": 1.0
-    },
-    {
       "source": "src_demo_mart_mart_itemnamed",
       "target": "src_demo_mart_mart_itemnamed",
       "relation": "calls",
@@ -3199,7 +3271,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L194",
+      "source_location": "L213",
       "weight": 1.0
     },
     {
@@ -3211,7 +3283,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L201",
+      "source_location": "L220",
       "weight": 1.0
     },
     {
@@ -3223,7 +3295,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L189",
+      "source_location": "L208",
       "weight": 1.0
     },
     {
@@ -3235,7 +3307,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L297",
+      "source_location": "L328",
       "weight": 1.0
     },
     {
@@ -3247,7 +3319,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L297",
+      "source_location": "L328",
       "weight": 1.0
     },
     {
@@ -3259,7 +3331,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L224",
+      "source_location": "L254",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart_prepare",
+      "target": "src_demo_mart_mart_log",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L272",
       "weight": 1.0
     },
     {
@@ -3271,7 +3355,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L242",
+      "source_location": "L273",
       "weight": 1.0
     },
     {
@@ -3283,7 +3367,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L245",
+      "source_location": "L276",
       "weight": 1.0
     },
     {
@@ -3295,7 +3379,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L250",
+      "source_location": "L281",
       "weight": 1.0
     },
     {
@@ -3307,19 +3391,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L251",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart_mart_prepare",
-      "target": "src_demo_mart_mart_log",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L259",
+      "source_location": "L282",
       "weight": 1.0
     },
     {
@@ -3331,7 +3403,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L305",
+      "source_location": "L336",
       "weight": 1.0
     },
     {
@@ -3343,7 +3415,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L309",
+      "source_location": "L340",
       "weight": 1.0
     },
     {
@@ -3355,7 +3427,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L329",
+      "source_location": "L360",
       "weight": 1.0
     },
     {
@@ -3367,7 +3439,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L283",
+      "source_location": "L314",
       "weight": 1.0
     },
     {
@@ -3379,7 +3451,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L285",
+      "source_location": "L316",
       "weight": 1.0
     },
     {
@@ -3391,7 +3463,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L234",
+      "source_location": "L264",
       "weight": 1.0
     },
     {
@@ -3403,7 +3475,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L207",
+      "source_location": "L237",
       "weight": 1.0
     },
     {
@@ -3415,7 +3487,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L210",
+      "source_location": "L240",
       "weight": 1.0
     },
     {
@@ -3427,7 +3499,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L211",
+      "source_location": "L241",
       "weight": 1.0
     },
     {
@@ -3439,7 +3511,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L216",
+      "source_location": "L246",
       "weight": 1.0
     },
     {
@@ -3451,7 +3523,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L219",
+      "source_location": "L249",
       "weight": 1.0
     },
     {
@@ -3463,7 +3535,43 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L231",
+      "source_location": "L261",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart_showscanneditemsinbasket",
+      "target": "src_demo_mart_scanneditems",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L225",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart_showscanneditemsinbasket",
+      "target": "src_demo_mart_baskettotal",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L229",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart_showscanneditemsinbasket",
+      "target": "src_demo_mart_rupiah",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L229",
       "weight": 1.0
     },
     {
@@ -3475,7 +3583,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L275",
+      "source_location": "L306",
       "weight": 1.0
     },
     {
@@ -3487,7 +3595,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L277",
+      "source_location": "L308",
       "weight": 1.0
     },
     {
@@ -3499,7 +3607,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L279",
+      "source_location": "L310",
       "weight": 1.0
     },
     {
@@ -3511,7 +3619,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L279",
+      "source_location": "L310",
       "weight": 1.0
     },
     {
@@ -3523,7 +3631,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L301",
+      "source_location": "L332",
       "weight": 1.0
     },
     {
@@ -3535,7 +3643,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L301",
+      "source_location": "L332",
       "weight": 1.0
     },
     {
@@ -3547,7 +3655,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L233",
+      "source_location": "L263",
       "weight": 1.0
     },
     {
@@ -3559,7 +3667,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L145",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -3571,7 +3679,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L156",
+      "source_location": "L175",
       "weight": 1.0
     },
     {
@@ -3583,7 +3691,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L126",
+      "source_location": "L145",
       "weight": 1.0
     },
     {
@@ -3595,7 +3703,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L127",
+      "source_location": "L146",
       "weight": 1.0
     },
     {
@@ -3607,7 +3715,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L133",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -3619,7 +3727,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L122",
+      "source_location": "L141",
       "weight": 1.0
     },
     {
@@ -3631,7 +3739,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L122",
+      "source_location": "L141",
       "weight": 1.0
     },
     {
@@ -3643,7 +3751,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/demo/mart.ts",
-      "source_location": "L172",
+      "source_location": "L191",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_scanneditems",
+      "target": "src_demo_mart_itemof",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L120",
       "weight": 1.0
     },
     {
@@ -3691,7 +3811,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L123",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -3703,7 +3823,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L124",
+      "source_location": "L127",
       "weight": 1.0
     },
     {
@@ -3715,7 +3835,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L125",
+      "source_location": "L128",
       "weight": 1.0
     },
     {
@@ -3789,7 +3909,7 @@
       "confidence_score": 1.0,
       "context": "generic_arg",
       "source_file": "src/demo/index.ts",
-      "source_location": "L25",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -4226,7 +4346,7 @@
     },
     {
       "source": "src_demo_index",
-      "target": "src_models_index_controlstate",
+      "target": "src_adapter_langgraph_ts_index_langgraphrunner",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4238,7 +4358,7 @@
     },
     {
       "source": "src_demo_index",
-      "target": "src_demo_config_martconfig",
+      "target": "src_models_index_controlstate",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4250,7 +4370,7 @@
     },
     {
       "source": "src_demo_index",
-      "target": "src_demo_mart_martstate",
+      "target": "src_demo_config_martconfig",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4258,6 +4378,18 @@
       "context": "import",
       "source_file": "src/demo/index.ts",
       "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_index",
+      "target": "src_demo_mart_martstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/demo/index.ts",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -4269,19 +4401,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/demo/index.ts",
-      "source_location": "L12",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_index",
-      "target": "src_adapter_langgraph_ts_index_langgraphrunner",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/demo/index.ts",
-      "source_location": "L9",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -4688,7 +4808,7 @@
     },
     {
       "source": "src_demo_index",
-      "target": "src_models_index",
+      "target": "src_adapter_langgraph_ts_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4696,6 +4816,18 @@
       "context": "import",
       "source_file": "src/demo/index.ts",
       "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_index",
+      "target": "src_models_index",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/demo/index.ts",
+      "source_location": "L11",
       "type_only": true,
       "weight": 1.0
     },
@@ -4708,7 +4840,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/demo/index.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -4720,24 +4852,12 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/demo/index.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
       "source": "src_demo_index",
       "target": "ref_langchain_ollama",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/demo/index.ts",
-      "source_location": "L8",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_index",
-      "target": "src_adapter_langgraph_ts_index",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4858,7 +4978,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L189",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -4894,7 +5014,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/demo/index.ts",
-      "source_location": "L25",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -4930,7 +5050,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L178",
+      "source_location": "L192",
       "weight": 1.0
     },
     {
@@ -4966,7 +5086,7 @@
       "confidence_score": 1.0,
       "context": "type",
       "source_file": "src/demo/index.ts",
-      "source_location": "L22",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -5318,7 +5438,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L196",
+      "source_location": "L210",
       "weight": 1.0
     },
     {
@@ -5329,7 +5449,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L199",
+      "source_location": "L213",
       "weight": 1.0
     },
     {
@@ -5340,7 +5460,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L214",
+      "source_location": "L228",
       "weight": 1.0
     },
     {
@@ -5351,29 +5471,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L251",
-      "weight": 1.0
-    },
-    {
-      "source": "src_adapter_langgraph_ts_index",
-      "target": "src_adapter_langgraph_ts_index_tooldefinition",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L261",
-      "weight": 1.0
-    },
-    {
-      "source": "src_adapter_langgraph_ts_index",
-      "target": "src_adapter_langgraph_ts_index_diffcontrolstate",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L268",
+      "source_location": "L265",
       "weight": 1.0
     },
     {
@@ -5385,6 +5483,39 @@
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
       "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "src_adapter_langgraph_ts_index",
+      "target": "src_adapter_langgraph_ts_index_tooldefinition",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L275",
+      "weight": 1.0
+    },
+    {
+      "source": "src_adapter_langgraph_ts_index",
+      "target": "src_adapter_langgraph_ts_index_recentexchange",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L283",
+      "weight": 1.0
+    },
+    {
+      "source": "src_adapter_langgraph_ts_index",
+      "target": "src_adapter_langgraph_ts_index_diffcontrolstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/adapter/langgraph.ts/index.ts",
+      "source_location": "L293",
       "weight": 1.0
     },
     {
@@ -5642,13 +5773,24 @@
     },
     {
       "source": "src_demo_index",
+      "target": "src_demo_index_env",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/index.ts",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_index",
       "target": "src_demo_index_ollama",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/index.ts",
-      "source_location": "L14",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -5659,7 +5801,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/index.ts",
-      "source_location": "L16",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -5670,7 +5812,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/index.ts",
-      "source_location": "L22",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -5681,7 +5823,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/index.ts",
-      "source_location": "L39",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -5692,7 +5834,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/index.ts",
-      "source_location": "L62",
+      "source_location": "L77",
       "weight": 1.0
     },
     {
@@ -5703,7 +5845,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/index.ts",
-      "source_location": "L66",
+      "source_location": "L81",
       "weight": 1.0
     },
     {
@@ -5719,51 +5861,29 @@
     },
     {
       "source": "src_demo_mart",
+      "target": "src_demo_mart_basketlisting",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L107",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart",
+      "target": "src_demo_mart_scanneditems",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L118",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart",
       "target": "src_demo_mart_basketquantity",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L106",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart",
-      "target": "src_demo_mart_baskettotal",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L110",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart",
-      "target": "src_demo_mart_isready",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L114",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart",
-      "target": "src_demo_mart_pendingpreparation",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L121",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart",
-      "target": "src_demo_mart_paymentprogress",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5774,18 +5894,40 @@
     },
     {
       "source": "src_demo_mart",
-      "target": "src_demo_mart_rupiah",
+      "target": "src_demo_mart_baskettotal",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L141",
+      "source_location": "L129",
       "weight": 1.0
     },
     {
       "source": "src_demo_mart",
-      "target": "src_demo_mart_narrate",
+      "target": "src_demo_mart_isready",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L133",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart",
+      "target": "src_demo_mart_pendingpreparation",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L140",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart",
+      "target": "src_demo_mart_paymentprogress",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5796,13 +5938,35 @@
     },
     {
       "source": "src_demo_mart",
+      "target": "src_demo_mart_rupiah",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L160",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart",
+      "target": "src_demo_mart_narrate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L163",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart",
       "target": "src_demo_mart_narrator",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L170",
+      "source_location": "L189",
       "weight": 1.0
     },
     {
@@ -5813,7 +5977,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L172",
+      "source_location": "L191",
       "weight": 1.0
     },
     {
@@ -5824,7 +5988,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L174",
+      "source_location": "L193",
       "weight": 1.0
     },
     {
@@ -5851,17 +6015,6 @@
     },
     {
       "source": "src_demo_mart",
-      "target": "src_demo_mart_exampleitems",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L337",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart",
       "target": "src_demo_mart_action",
       "relation": "contains",
       "_origin": "ast",
@@ -5869,6 +6022,17 @@
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
       "source_location": "L36",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart",
+      "target": "src_demo_mart_exampleitems",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L368",
       "weight": 1.0
     },
     {
@@ -6280,13 +6444,24 @@
     },
     {
       "source": "src_helper_contextgenerator",
+      "target": "src_helper_contextgenerator_getexposedtools",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L102",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
       "target": "src_helper_contextgenerator_getflowcontroltoolswithzodschema",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L108",
+      "source_location": "L111",
       "weight": 1.0
     },
     {
@@ -6319,18 +6494,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L94",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_contextgenerator",
-      "target": "src_helper_contextgenerator_getexposedtools",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/helper/contextGenerator.ts",
-      "source_location": "L99",
+      "source_location": "L97",
       "weight": 1.0
     },
     {
@@ -6803,7 +6967,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L140",
+      "source_location": "L154",
       "weight": 1.0
     },
     {
@@ -6814,7 +6978,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L146",
+      "source_location": "L160",
       "weight": 1.0
     },
     {
@@ -6825,7 +6989,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L178",
+      "source_location": "L192",
       "weight": 1.0
     },
     {
@@ -6836,7 +7000,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/langgraph.ts/index.ts",
-      "source_location": "L189",
+      "source_location": "L203",
       "weight": 1.0
     },
     {
@@ -6902,7 +7066,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/index.ts",
-      "source_location": "L25",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -6913,7 +7077,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L177",
+      "source_location": "L196",
       "weight": 1.0
     },
     {
@@ -6924,7 +7088,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L182",
+      "source_location": "L201",
       "weight": 1.0
     },
     {
@@ -6935,7 +7099,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L187",
+      "source_location": "L206",
       "weight": 1.0
     },
     {
@@ -6946,7 +7110,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L193",
+      "source_location": "L212",
       "weight": 1.0
     },
     {
@@ -6957,23 +7121,12 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L200",
+      "source_location": "L219",
       "weight": 1.0
     },
     {
       "source": "src_demo_mart_mart",
-      "target": "src_demo_mart_mart_scanitem",
-      "relation": "method",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L206",
-      "weight": 1.0
-    },
-    {
-      "source": "src_demo_mart_mart",
-      "target": "src_demo_mart_mart_placecup",
+      "target": "src_demo_mart_mart_showscanneditemsinbasket",
       "relation": "method",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6984,13 +7137,35 @@
     },
     {
       "source": "src_demo_mart_mart",
+      "target": "src_demo_mart_mart_scanitem",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L236",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart",
+      "target": "src_demo_mart_mart_placecup",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L254",
+      "weight": 1.0
+    },
+    {
+      "source": "src_demo_mart_mart",
       "target": "src_demo_mart_mart_brewcoffee",
       "relation": "method",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L225",
+      "source_location": "L255",
       "weight": 1.0
     },
     {
@@ -7001,7 +7176,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L226",
+      "source_location": "L256",
       "weight": 1.0
     },
     {
@@ -7012,7 +7187,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L230",
+      "source_location": "L260",
       "weight": 1.0
     },
     {
@@ -7023,7 +7198,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L231",
+      "source_location": "L261",
       "weight": 1.0
     },
     {
@@ -7034,7 +7209,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L233",
+      "source_location": "L263",
       "weight": 1.0
     },
     {
@@ -7045,7 +7220,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L234",
+      "source_location": "L264",
       "weight": 1.0
     },
     {
@@ -7056,7 +7231,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L235",
+      "source_location": "L265",
       "weight": 1.0
     },
     {
@@ -7067,7 +7242,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L241",
+      "source_location": "L271",
       "weight": 1.0
     },
     {
@@ -7078,7 +7253,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L274",
+      "source_location": "L305",
       "weight": 1.0
     },
     {
@@ -7089,7 +7264,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L282",
+      "source_location": "L313",
       "weight": 1.0
     },
     {
@@ -7100,7 +7275,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L288",
+      "source_location": "L319",
       "weight": 1.0
     },
     {
@@ -7111,7 +7286,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L296",
+      "source_location": "L327",
       "weight": 1.0
     },
     {
@@ -7122,7 +7297,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L300",
+      "source_location": "L331",
       "weight": 1.0
     },
     {
@@ -7133,7 +7308,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L304",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -7144,7 +7319,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L312",
+      "source_location": "L343",
       "weight": 1.0
     },
     {
@@ -7155,7 +7330,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L320",
+      "source_location": "L351",
       "weight": 1.0
     },
     {
@@ -7166,7 +7341,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/demo/mart.ts",
-      "source_location": "L328",
+      "source_location": "L359",
       "weight": 1.0
     },
     {
@@ -7239,5 +7414,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "3e0c8530ffd786de84ddad9b45ff72605f6a839c"
+  "built_at_commit": "deae4c502e18d70683e446736a55ed6cf19d6764"
 }

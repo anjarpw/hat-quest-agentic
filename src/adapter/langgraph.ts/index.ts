@@ -131,16 +131,28 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...getExposedTools(s.currentHat, this.config).map((t) => toolDefinition(t.name, t.description, t.paramsSchema)),
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
-        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...s.messages];
+        console.log("MESSAGE LENGTH", s.messages.length, s.messages.reduce((prev, curr) => prev + curr.text.split(" ").length, 0))
+        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...recentExchange(s.messages)];
+        console.log("MESSAGES", messages)
 //        console.log("MESSAGES", messages)
         const reply = await model.bindTools(tools).invoke(messages);
+        // A reply cut off by the token limit has no tool calls, which would otherwise read as "done".
+        const meta = reply.response_metadata as Record<string, unknown> | undefined;
+        const finish = meta?.["finish_reason"] ?? meta?.["done_reason"] ?? meta?.["stop_reason"];
+        if ((finish === "length" || finish === "max_tokens") && !reply.tool_calls?.length) {
+            const usage = reply.usage_metadata;
+            throw new Error(
+                `Model "${hat.llmModelName}" (hat "${hat.name}") hit its token limit before making a tool call` +
+                    (usage ? ` (${usage.input_tokens} in + ${usage.output_tokens} out = ${usage.total_tokens})` : "") +
+                    ". Give it a larger context window or turn its thinking off.",
+            );
+        }
         return { messages: [reply] };
     }
 
     /** Terminate, or run the tool calls of the last message. */
     private routeAfterLlm(s: GraphState<S>): "runTool" | typeof END {
         const last = s.messages.at(-1);
-        console.log("LAST MESSAGE", last)
         return last && AIMessage.isInstance(last) && (last.tool_calls?.length ?? 0) > 0 ? "runTool" : END;
     }
 
@@ -262,6 +274,17 @@ function mergeResult<S>(prev: S, result: ToolResult<S>): S {
 /** The OpenAI-style tool definition every LangChain chat model's bindTools accepts. */
 function toolDefinition(name: string, description: string, parameters: object) {
     return { type: "function" as const, function: { name, description, parameters: parameters as Record<string, unknown> } };
+}
+
+/**
+ * The last AI message and the tool replies after it, if any: the hat context already carries the task,
+ * state, quests and memos, so older turns only take up the window. Before the first AI message, all messages (the query).
+ */
+function recentExchange(messages: BaseMessage[]): BaseMessage[] {
+    for (let i = messages.length - 1; i >= 0; i--) {
+        if (AIMessage.isInstance(messages[i])) return messages.slice(i);
+    }
+    return messages;
 }
 
 // ---------------------------------------------------------------- streaming

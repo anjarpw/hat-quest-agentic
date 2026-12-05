@@ -103,6 +103,25 @@ export const describeItems = (state: Readonly<MartState>): string =>
         .map((i) => `- ${i.name} (${i.type}): Rp ${i.price.toLocaleString("en-US")}, ${i.inStock} in stock`)
         .join("\n");
 
+/** What the agent may know about one basket line: no SKU. */
+export interface BasketListing {
+    name: string;
+    type: ItemType;
+    quantity: number;
+    /** Price of one, in rupiah. */
+    price: number;
+    /** Price × quantity, in rupiah. */
+    subtotal: number;
+}
+
+/** The items scanned into the basket, by human name, in scanning order. */
+export const scannedItems = (state: Readonly<MartState>): BasketListing[] =>
+    state.basket.map((line) => {
+        const item = itemOf(state, line.sku);
+        const price = item?.price ?? 0;
+        return { name: item?.name ?? "unknown item", type: item?.type ?? "other", quantity: line.quantity, price, subtotal: price * line.quantity };
+    });
+
 export const basketQuantity = (state: Readonly<MartState>, sku: string): number =>
     state.basket.find((l) => l.sku === sku)?.quantity ?? 0;
 
@@ -201,6 +220,17 @@ export class Mart {
         return listItems(this.state);
     }
 
+    /** The items scanned into the basket so far, with quantities and subtotals. Changes nothing and logs nothing. */
+    async showScannedItemsInBasket(): Promise<BasketListing[]> {
+        const lines = scannedItems(this.state);
+        this.narrator?.(
+            lines.length === 0
+                ? "The basket is empty."
+                : `The basket holds ${lines.map((l) => `${l.quantity} × ${l.name}`).join(", ")}: ${rupiah(basketTotal(this.state))} in all.`,
+        );
+        return lines;
+    }
+
     // Scanning
 
     async scanItem(itemName: string, quantity = 1): Promise<void> {
@@ -239,6 +269,7 @@ export class Mart {
      * An extra is allowed while a unit has started (first step) and is not finished (last step), at most once per unit.
      */
     private prepare(type: "coffee" | "food", action: Action, itemName: string, details: object = {}): void {
+        console.log("PREPARE is called", type, action, itemName, details)
         const item = this.itemNamed(itemName);
         const { sku, name } = item;
         if (item.type !== type) throw new Error(`${action} is for ${type} items; ${name} is ${item.type}`);

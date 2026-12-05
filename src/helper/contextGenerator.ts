@@ -86,6 +86,9 @@ function describeQuest(quest: Quest<any>): string {
     }
     if (quest.isDone) {
         lines.push("  checked automatically from the state: do not mark it yourself")
+    }else{
+        lines.push(`  you must trigger CF_markQuestAsCompleted("${quest.name}") to declare the completion`)
+
     }
     return lines.join("\n")
 }

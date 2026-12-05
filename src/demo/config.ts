@@ -101,7 +101,7 @@ const foodTools = [
 ];
 
 const paymentTools = [
-    martTool("showTotal", "Show the customer the basket's total. Needs a non-empty basket with every coffee and food item ready.", NO_PARAMS, (mart) => mart.showTotal()),
+    martTool("showTotal", "Show the customer the basket's total money amount. Needs a non-empty basket with every coffee and food item ready.", NO_PARAMS, (mart) => mart.showTotal()),
     martTool<{ amount: number }>(
         "receiveCash",
         "Take the customer's cash; it must be at least the total. Give change afterwards if it was more.",
@@ -193,7 +193,7 @@ const scan: Quest<MartState> = {
     requiredQuestNames: [],
     suggestedHatNames: [], // cashier, from recommendedQuestNames
     definitionOfDone: [
-        "Every item the customer brought or asked for is in the basket, with the right quantity",
+        "Every item the customer brought or asked for is in the basket, with the right quantity. once done",
     ],
     // no isDone: only the agent knows what the customer asked for, so it marks this itself
 };
