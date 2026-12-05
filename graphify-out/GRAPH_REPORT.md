@@ -1,17 +1,17 @@
 # Graph Report - hat-quest-agentic  (2026-12-06)
 
 ## Corpus Check
-- 16 files · ~10,944 words
+- 16 files · ~11,561 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: .sample 1, (none) 1)
 
 ## Summary
-- 254 nodes · 457 edges · 11 communities (10 shown, 1 thin omitted)
+- 255 nodes · 464 edges · 11 communities (10 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c6ca60fe`
+- Built from commit: `45331380`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,10 +22,10 @@
 - config.ts
 - langgraph.ts/index.ts
 - mart.ts
-- demo/index.ts
 - composer.ts
-- contextGenerator.ts
 - Demo: the FamilyMart cashier
+- contextGenerator.ts
+- demo/index.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `Mart` - 29 edges
@@ -73,28 +73,28 @@ Cohesion: 0.08
 Nodes (23): barista, BASKET_ID, basketCheckTools, cashier, coffeeTools, composer, cooker, foodTools (+15 more)
 
 ### Community 5 - "langgraph.ts/index.ts"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (22): ArrayOps, FlowChangeUpdate, OnStreamFn, ParamChanges, Runner, ToolCallEvent, diffControlState(), graphAnnotation() (+14 more)
 
 ### Community 6 - "mart.ts"
 Cohesion: 0.08
-Nodes (35): cashierNextStep(), describeBasket(), describeBasketToPrepare(), hasUnitsToPrepare(), pendingHandovers(), Action, BasketLine, BasketListing (+27 more)
-
-### Community 7 - "demo/index.ts"
-Cohesion: 0.18
-Nodes (9): @langchain/ollama, martConfig, DemoRunner, env, lastEntry, llmModels, runner, started (+1 more)
+Nodes (36): cashierNextStep(), describeBasket(), describeBasketToPrepare(), hasUnitsToPrepare(), pendingHandovers(), Action, BasketLine, BasketListing (+28 more)
 
 ### Community 8 - "composer.ts"
 Cohesion: 0.09
 Nodes (22): assertNoQuestCycle(), ConfigComposer, hat1Composer, hat2Composer, hat3Composer, HatComposer, initialState, quest1 (+14 more)
 
-### Community 9 - "contextGenerator.ts"
-Cohesion: 0.26
-Nodes (12): describeQuest(), generateContextByDefault(), getFlowControlToolsWithZodSchema(), isMemoForHat(), isQuestCompleted(), ChangeHatParams, generateAddMemo(), generateChangeHat() (+4 more)
-
 ### Community 10 - "Demo: the FamilyMart cashier"
 Cohesion: 0.17
 Nodes (11): Demo: the FamilyMart cashier, Example activity log, How the agent uses it, Payment, Preparing a coffee (one cup per call), Preparing food (one unit per call), Rules, Scanning (+3 more)
+
+### Community 12 - "contextGenerator.ts"
+Cohesion: 0.26
+Nodes (12): describeQuest(), generateContextByDefault(), getFlowControlToolsWithZodSchema(), isMemoForHat(), isQuestCompleted(), ChangeHatParams, generateAddMemo(), generateChangeHat() (+4 more)
+
+### Community 13 - "demo/index.ts"
+Cohesion: 0.18
+Nodes (9): @langchain/ollama, martConfig, DemoRunner, env, lastEntry, llmModels, runner, started (+1 more)
 
 ## Knowledge Gaps
 - **106 isolated node(s):** `name`, `version`, `description`, `type`, `main` (+101 more)
@@ -105,9 +105,9 @@ Nodes (11): Demo: the FamilyMart cashier, Example activity log, How the agent us
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@langchain/ollama` connect `demo/index.ts` to `package.json`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+  _High betweenness centrality (0.119) - this node is a cross-community bridge._
 - **Why does `Mart` connect `Mart` to `config.ts`, `mart.ts`?**
-  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **Why does `@langchain/langgraph` connect `package.json` to `langgraph.ts/index.ts`?**
   _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `description` to the rest of the system?**

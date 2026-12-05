@@ -55,6 +55,72 @@ export interface MartState {
     activityLog: LogEntry[];
 }
 
+/** JSON Schema of MartState, given to the LLM so it can read the state; keep it in step with the types above. */
+export const martStateSchema = {
+    type: "object",
+    description: "The mart: its stock, the basket of the sale in progress, and everything done so far.",
+    properties: {
+        items: {
+            type: "array",
+            description: "The stock of the mart.",
+            items: {
+                type: "object",
+                properties: {
+                    sku: { type: "string", description: "Internal key; refer to items by name." },
+                    name: { type: "string", description: "The name the customer and the tools use, e.g. \"Caffè latte\"." },
+                    quantity: { type: "number", description: "How many are in stock." },
+                    price: { type: "number", description: "Price of one, in rupiah." },
+                    type: { enum: ["coffee", "food", "other"], description: "Coffee and food need preparation; other items do not." },
+                },
+            },
+        },
+        basket: {
+            type: "array",
+            description: "The units scanned in this sale, one line per unit: scanning 2 lattes adds two lines.",
+            items: {
+                type: "object",
+                properties: {
+                    basketId: { type: "string", description: "Names this unit within the sale, e.g. \"B3\"." },
+                    sku: { type: "string", description: "The item this unit is (see items)." },
+                    status: {
+                        enum: ["pending", "ready"],
+                        description: "pending: coffee or food still being prepared. ready: prepared, or an other item, which is ready once scanned.",
+                    },
+                    currentPreparationStep: {
+                        type: "string",
+                        description: "Where the preparation stands, e.g. \"coffee brewed into the cup\"; coffee and food only.",
+                    },
+                },
+            },
+        },
+        activityLog: {
+            type: "array",
+            description: "Every action done so far in this sale, oldest first.",
+            items: {
+                type: "object",
+                properties: {
+                    action: {
+                        enum: [
+                            "scanItem", "placeCup", "brewCoffee", "addSyrup", "addIce", "sealLid",
+                            "unwrapFood", "reheatFood", "addCutlery", "showTotal", "receiveCash", "giveChange",
+                            "payByQris", "tapCard", "printReceipt", "bagItems", "closeSale",
+                        ],
+                    },
+                    sku: { type: "string" },
+                    basketId: { type: "string", description: "The unit a preparation step or extra was done on." },
+                    basketIds: { type: "array", items: { type: "string" }, description: "The units a scanItem added." },
+                    quantity: { type: "number" },
+                    syrupName: { type: "string" },
+                    total: { type: "number", description: "showTotal: the amount due, in rupiah." },
+                    amount: { type: "number", description: "The amount received or paid, in rupiah." },
+                    change: { type: "number", description: "giveChange: the change handed back, in rupiah." },
+                },
+                required: ["action"],
+            },
+        },
+    },
+} as const;
+
 /** Preparation steps for one unit, in order, by item type. */
 export const PREPARATION: Record<ItemType, readonly Action[]> = {
     coffee: ["placeCup", "brewCoffee", "sealLid"],

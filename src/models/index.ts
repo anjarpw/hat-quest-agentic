@@ -9,6 +9,7 @@ export type Config<S> = {
   initialState: S;
   initialHatName: string;
   tools: Record<string, Tool<any, S>>; // keyed by tool name; each tool has its own params type
+  stateSchema?: object; // JSON Schema of S, its descriptions explaining each field to the LLM
 };
 
 export type Memo = {

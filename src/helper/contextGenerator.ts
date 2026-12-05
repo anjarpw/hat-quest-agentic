@@ -8,8 +8,9 @@ import { generateAddMemo, generateChangeHat, generateMarkQuestAsCompleted } from
  * 2. the other hats it can switch to
  * 3. the quests still open: which can be marked as completed now, and which are still blocked
  * 4. the memos addressed to this hat
+ * 5. the schema of the state (a JSON Schema; left out when empty), so the state shown to the LLM can be read
  */
-export async function generateContextByDefault(controlState: ControlState<any>): Promise<string> {
+export async function generateContextByDefault(controlState: ControlState<any>, schemaObject: object): Promise<string> {
     const config = controlState.configRef
     const currentHat = config.hats[controlState.currentHat]
     const sections: string[] = []
@@ -44,7 +45,10 @@ export async function generateContextByDefault(controlState: ControlState<any>):
         const ready = unfulfilledQuests.filter(q => q.requiredQuestNames.every(isCompleted))
         const blocked = unfulfilledQuests.filter(q => !ready.includes(q))
 
-        const questLines = ["## Open quests"]
+        const questLines = [
+            "## Open quests",
+            "All quests must be completed: the task is not finished until every quest below is completed, so do not stop or give a final answer before then.",
+        ]
         if (ready.length > 0) {
             questLines.push("", "Ready: work on these now. Mark a quest with CF_markQuestAsCompleted once its definition of done is met, unless it says it is checked automatically.")
             for (const quest of ready) questLines.push(describeQuest(quest))
@@ -65,6 +69,15 @@ export async function generateContextByDefault(controlState: ControlState<any>):
         sections.push([
             "## Memos (add with CF_addMemo)",
             ...memos.map(m => `- ${m.tags.length > 0 ? `[${m.tags.join(", ")}] ` : ""}${m.message}`),
+        ].join("\n"))
+    }
+
+    // explain the shape of the state
+    if (Object.keys(schemaObject).length > 0) {
+        sections.push([
+            "## State schema",
+            "The JSON Schema of the state: what each field means and which values it takes. Read the state with it; only tools change the state.",
+            "```json\n" + JSON.stringify(schemaObject, null, 2) + "\n```",
         ].join("\n"))
     }
 

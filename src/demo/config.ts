@@ -17,6 +17,7 @@ import {
     type ItemType,
     paymentProgress,
     pendingPreparation,
+    martStateSchema,
     type MartState,
 } from "./mart.js";
 
@@ -335,5 +336,5 @@ const composer = new ConfigComposer<MartState>()
     .addQuest(prepare)
     .addQuest(pay);
 
-export const martConfig: Config<MartState> = composer.build("cashier", initialState);
+export const martConfig: Config<MartState> = { ...composer.build("cashier", initialState), stateSchema: martStateSchema };
 

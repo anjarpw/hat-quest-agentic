@@ -17,7 +17,7 @@ import type {
     Tool,
     ToolResult,
 } from "../../models/index.js";
-import { generateContextByDefault, getExposedTools, getFlowControlToolsWithZodSchema } from "../../helper/contextGenerator.js";
+import { generateContextByDefault, getExposedTools, getFlowControlToolsWithZodSchema, isQuestCompleted } from "../../helper/contextGenerator.js";
 import type { FlowChangeUpdate, OnStreamFn, Runner, ToolCallEvent } from "../contract.js";
 
 /**
@@ -56,9 +56,9 @@ export class LangGraphRunner<S> implements Runner<S> {
         this.listeners.push(onStreamFn);
     }
 
-    /** The default context (hat, other hats, quests, memos), plus the current state for the model to reason on. */
+    /** The default context (hat, other hats, quests, memos, state schema), plus the current state for the model to reason on. */
     async generateContext(state: ControlState<S>): Promise<string> {
-        const context = await generateContextByDefault(state);
+        const context = await generateContextByDefault(state, this.config.stateSchema ?? {});
         return [context, "## Current state", "```json\n" + JSON.stringify(state.state, null, 2) + "\n```"].join("\n\n");
     }
 
@@ -134,8 +134,9 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...getExposedTools(s.currentHat, this.config).map((t) => toolDefinition(t.name, t.description, t.paramsSchema)),
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
-        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...recentExchange(s.messages)];
+        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...s.messages];
         const reply = await model.bindTools(tools).invoke(messages);
+        console.log("LOG", messages, reply)
         // A reply cut off by the token limit has no tool calls, which would otherwise read as "done".
         const meta = reply.response_metadata as Record<string, unknown> | undefined;
         const finish = meta?.["finish_reason"] ?? meta?.["done_reason"] ?? meta?.["stop_reason"];
@@ -150,10 +151,27 @@ export class LangGraphRunner<S> implements Runner<S> {
         return { messages: [reply] };
     }
 
-    /** Terminate, or run the tool calls of the last message. */
+    /**
+     * Run the tool calls of the last message, or terminate. A reply with 0 tool calls while a quest flag
+     * is still false means the LLM gave up: that is reported to the listeners as a system memo.
+     */
     private routeAfterLlm(s: GraphState<S>): "runTool" | typeof END {
         const last = s.messages.at(-1);
-        return last && AIMessage.isInstance(last) && (last.tool_calls?.length ?? 0) > 0 ? "runTool" : END;
+        if (last && AIMessage.isInstance(last) && (last.tool_calls?.length ?? 0) > 0) return "runTool";
+
+        const cs = this.controlStateOf(s);
+        const openQuests = Object.keys(this.config.quests).filter((name) => !isQuestCompleted(cs, name));
+        if (openQuests.length > 0) {
+            const lastWords = last && AIMessage.isInstance(last) ? reasoningOf(last) : undefined;
+            const memo: Memo = {
+                tags: ["system", "gave-up"],
+                message:
+                    `The LLM is giving up: the ${s.currentHat} hat made no tool call with quests still open (${openQuests.join(", ")}).` +
+                    (lastWords ? `\nIts last words: ${lastWords}` : ""),
+            };
+            this.emit({ memos: { type: "array-in-out", takenOut: [], takenIn: [memo] } });
+        }
+        return END;
     }
 
     /** Runs the tool calls (domain and CF_ tools) in order, each on the result of the one before, and applies their results. */
