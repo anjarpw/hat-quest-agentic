@@ -1,7 +1,10 @@
+import type { BaseControlState, ControlState, Memo } from "../models/index.js"
 
 export interface Runner<S> {
     /** Adds a listener that receives every change of state of every later run. */
     registerStream(onStreamFn: OnStreamFn<S>): void
+
+    generateContext(state: ControlState<S>): Promise<string>
 
     /** Runs the agent for the query; changes go to the registered listeners. Settles when the run ends. */
     run(query: string): Promise<void>
@@ -9,7 +12,7 @@ export interface Runner<S> {
 
 export type OnStreamFn<S> = (data: FlowChangeUpdate<S>) => void
 
-export type StateChanges<T> =
+export type ParamChanges<T> =
     | {
         type: "before-after",
         before: T | undefined,
@@ -35,14 +38,5 @@ export type ArrayOps<U> = {
 }
 
 export type FlowChangeUpdate<S> = Partial<{
-    data: StateChanges<S>
-    checklist: StateChanges<Record<string, boolean>>
-    // memory: StateChanges<Memory>
-    // halt: StateChanges<RunHalt>
-    activeTools: StateChanges<string[]>
-    context: StateChanges<string[]>
-    // calls: StateChanges<InvokedCall[]>
-    /** Model turns taken; streamed as an `increment` when a turn starts. */
-    steps: StateChanges<number>
-    response: StateChanges<string>
+    [K in keyof BaseControlState<S>]: ParamChanges<BaseControlState<S>[K]>
 }>

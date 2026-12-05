@@ -40,7 +40,20 @@
       "file_type": "code",
       "norm_label": "samplestate",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L125"
+      "source_location": "L113"
+    },
+    {
+      "id": "src_models_index_config",
+      "label": "Config",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": "config",
+      "source_file": "src/models/index.ts",
+      "source_location": "L6"
     },
     {
       "id": "src_models_misc_hat",
@@ -69,82 +82,17 @@
       "source_location": "L9"
     },
     {
-      "id": "src_helper_controlflow_changehatparams",
-      "label": "ChangeHatParams",
+      "id": "src_models_tools_tool",
+      "label": "Tool",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
+      "community": 3,
+      "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": "changehatparams",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "src_helper_controlflow_markquestascompletedparams",
-      "label": "MarkQuestAsCompletedParams",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "markquestascompletedparams",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L51"
-    },
-    {
-      "id": "src_models_index_config",
-      "label": "Config",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "config",
-      "source_file": "src/models/index.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "src_models_index_memo",
-      "label": "Memo",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "memo",
-      "source_file": "src/models/index.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_models_index_statewrapper",
-      "label": "StateWrapper",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "statewrapper",
-      "source_file": "src/models/index.ts",
-      "source_location": "L19"
-    },
-    {
-      "id": "src_models_index_systemtool",
-      "label": "SystemTool",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "systemtool",
-      "source_file": "src/models/index.ts",
-      "source_location": "L29"
+      "norm_label": "tool",
+      "source_file": "src/models/tools.ts",
+      "source_location": "L33"
     },
     {
       "id": "src_models_tools_postcheck",
@@ -153,7 +101,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "postcheck",
       "source_file": "src/models/tools.ts",
@@ -166,7 +114,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "postcheckparams",
       "source_file": "src/models/tools.ts",
@@ -179,7 +127,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "precheck",
       "source_file": "src/models/tools.ts",
@@ -192,24 +140,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "precheckparams",
       "source_file": "src/models/tools.ts",
       "source_location": "L14"
-    },
-    {
-      "id": "src_models_tools_tool",
-      "label": "Tool",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "tool",
-      "source_file": "src/models/tools.ts",
-      "source_location": "L33"
     },
     {
       "id": "src_models_tools_toolinvocationverdict",
@@ -218,7 +153,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "toolinvocationverdict",
       "source_file": "src/models/tools.ts",
@@ -231,7 +166,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "toolresult",
       "source_file": "src/models/tools.ts",
@@ -257,11 +192,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
       "norm_label": "arrayops",
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L31"
+      "source_location": "L34"
     },
     {
       "id": "src_adapter_contract_flowchangeupdate",
@@ -270,11 +205,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
       "norm_label": "flowchangeupdate",
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L37"
+      "source_location": "L40"
     },
     {
       "id": "src_adapter_contract_onstreamfn",
@@ -283,11 +218,24 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
       "norm_label": "onstreamfn",
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L10"
+      "source_location": "L13"
+    },
+    {
+      "id": "src_adapter_contract_paramchanges",
+      "label": "ParamChanges",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "paramchanges",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L15"
     },
     {
       "id": "src_adapter_contract_runner",
@@ -296,24 +244,89 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
       "norm_label": "runner",
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L2"
+      "source_location": "L3"
     },
     {
-      "id": "src_adapter_contract_statechanges",
-      "label": "StateChanges",
+      "id": "src_helper_controlflow_changehatparams",
+      "label": "ChangeHatParams",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
-      "norm_label": "statechanges",
-      "source_file": "src/adapter/contract.ts",
-      "source_location": "L12"
+      "norm_label": "changehatparams",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "src_helper_controlflow_markquestascompletedparams",
+      "label": "MarkQuestAsCompletedParams",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "markquestascompletedparams",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L51"
+    },
+    {
+      "id": "src_models_index_basecontrolstate",
+      "label": "BaseControlState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "basecontrolstate",
+      "source_file": "src/models/index.ts",
+      "source_location": "L20"
+    },
+    {
+      "id": "src_models_index_controlstate",
+      "label": "ControlState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "controlstate",
+      "source_file": "src/models/index.ts",
+      "source_location": "L28"
+    },
+    {
+      "id": "src_models_index_controltool",
+      "label": "ControlTool",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "controltool",
+      "source_file": "src/models/index.ts",
+      "source_location": "L33"
+    },
+    {
+      "id": "src_models_index_memo",
+      "label": "Memo",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "memo",
+      "source_file": "src/models/index.ts",
+      "source_location": "L14"
     },
     {
       "id": "src_demo_mart_action",
@@ -403,7 +416,7 @@
       "file_type": "code",
       "norm_label": "assertnoquestcycle()",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L109"
+      "source_location": "L97"
     },
     {
       "id": "src_helper_composer_configcomposer_addhat",
@@ -415,7 +428,7 @@
       "file_type": "code",
       "norm_label": ".addhat()",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L32"
+      "source_location": "L29"
     },
     {
       "id": "src_helper_composer_configcomposer_addquest",
@@ -427,7 +440,19 @@
       "file_type": "code",
       "norm_label": ".addquest()",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L38"
+      "source_location": "L35"
+    },
+    {
+      "id": "src_helper_composer_configcomposer_appendtools",
+      "label": ".appendTools()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": ".appendtools()",
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L21"
     },
     {
       "id": "src_helper_composer_configcomposer_build",
@@ -439,7 +464,7 @@
       "file_type": "code",
       "norm_label": ".build()",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L59"
+      "source_location": "L51"
     },
     {
       "id": "src_helper_composer_configcomposer_buildmodels",
@@ -451,31 +476,55 @@
       "file_type": "code",
       "norm_label": ".buildmodels()",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L51"
+      "source_location": "L42"
     },
     {
-      "id": "src_helper_composer_configcomposer_constructor",
-      "label": ".constructor()",
+      "id": "src_helper_contextgenerator_describequest",
+      "label": "describeQuest()",
       "_callable": true,
       "_origin": "ast",
       "community": 3,
       "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L22"
+      "norm_label": "describequest()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L77"
     },
     {
-      "id": "src_helper_composer_configcomposer_setinitialhat",
-      "label": ".setInitialHat()",
+      "id": "src_helper_contextgenerator_generatecontextbydefault",
+      "label": "generateContextByDefault()",
       "_callable": true,
       "_origin": "ast",
       "community": 3,
       "community_name": "composer.ts",
       "file_type": "code",
-      "norm_label": ".setinitialhat()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L45"
+      "norm_label": "generatecontextbydefault()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_helper_contextgenerator_getexposedtools",
+      "label": "getExposedTools()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": "getexposedtools()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L97"
+    },
+    {
+      "id": "src_helper_contextgenerator_ismemoforhat",
+      "label": "isMemoForHat()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": "ismemoforhat()",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L92"
     },
     {
       "id": "src_helper_applyresult_applyresult",
@@ -483,59 +532,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "applyresult()",
       "source_file": "src/helper/applyResult.ts",
       "source_location": "L4"
-    },
-    {
-      "id": "src_helper_composer_configcomposer_appendtools",
-      "label": ".appendTools()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": ".appendtools()",
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L24"
-    },
-    {
-      "id": "src_helper_controlflow_generateaddmemo",
-      "label": "generateAddMemo()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "generateaddmemo()",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L37"
-    },
-    {
-      "id": "src_helper_controlflow_generatechangehat",
-      "label": "generateChangeHat()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "generatechangehat()",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_helper_controlflow_generatemarkquestascompleted",
-      "label": "generateMarkQuestAsCompleted()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "generatemarkquestascompleted()",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L53"
     },
     {
       "id": "src_demo_mart_mart_addcutlery",
@@ -718,6 +719,18 @@
       "source_location": "L144"
     },
     {
+      "id": "src_demo_mart_mart_showtotal",
+      "label": ".showTotal()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "Mart",
+      "file_type": "code",
+      "norm_label": ".showtotal()",
+      "source_file": "src/demo/mart.ts",
+      "source_location": "L174"
+    },
+    {
       "id": "src_demo_mart_mart_snapshot",
       "label": ".snapshot()",
       "_callable": true,
@@ -766,16 +779,28 @@
       "source_location": "L88"
     },
     {
+      "id": "src_adapter_contract_runner_generatecontext",
+      "label": ".generateContext()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": ".generatecontext()",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "src_adapter_contract_runner_registerstream",
       "label": ".registerStream()",
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
       "norm_label": ".registerstream()",
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L4"
+      "source_location": "L5"
     },
     {
       "id": "src_adapter_contract_runner_run",
@@ -783,11 +808,47 @@
       "_callable": true,
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
       "norm_label": ".run()",
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L7"
+      "source_location": "L10"
+    },
+    {
+      "id": "src_helper_controlflow_generateaddmemo",
+      "label": "generateAddMemo()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "generateaddmemo()",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L37"
+    },
+    {
+      "id": "src_helper_controlflow_generatechangehat",
+      "label": "generateChangeHat()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "generatechangehat()",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "src_helper_controlflow_generatemarkquestascompleted",
+      "label": "generateMarkQuestAsCompleted()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "generatemarkquestascompleted()",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L53"
     },
     {
       "id": "src_demo_mart_basketquantity",
@@ -896,18 +957,6 @@
       "norm_label": ".scanitem()",
       "source_file": "src/demo/mart.ts",
       "source_location": "L124"
-    },
-    {
-      "id": "src_demo_mart_mart_showtotal",
-      "label": ".showTotal()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 9,
-      "community_name": "mart.ts",
-      "file_type": "code",
-      "norm_label": ".showtotal()",
-      "source_file": "src/demo/mart.ts",
-      "source_location": "L174"
     },
     {
       "id": "src_demo_mart_pendingpreparation",
@@ -1581,7 +1630,7 @@
       "file_type": "code",
       "norm_label": "composer",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L213"
+      "source_location": "L201"
     },
     {
       "id": "src_helper_composer_hat1composer",
@@ -1592,7 +1641,7 @@
       "file_type": "code",
       "norm_label": "hat1composer",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L161"
+      "source_location": "L149"
     },
     {
       "id": "src_helper_composer_hat2composer",
@@ -1603,7 +1652,7 @@
       "file_type": "code",
       "norm_label": "hat2composer",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L171"
+      "source_location": "L159"
     },
     {
       "id": "src_helper_composer_hat3composer",
@@ -1614,7 +1663,7 @@
       "file_type": "code",
       "norm_label": "hat3composer",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L186"
+      "source_location": "L174"
     },
     {
       "id": "src_helper_composer_initialstate",
@@ -1625,7 +1674,7 @@
       "file_type": "code",
       "norm_label": "initialstate",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L131"
+      "source_location": "L119"
     },
     {
       "id": "src_helper_composer_quest1",
@@ -1636,7 +1685,7 @@
       "file_type": "code",
       "norm_label": "quest1",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L195"
+      "source_location": "L183"
     },
     {
       "id": "src_helper_composer_quest2",
@@ -1647,7 +1696,7 @@
       "file_type": "code",
       "norm_label": "quest2",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L204"
+      "source_location": "L192"
     },
     {
       "id": "src_helper_composer_sampleconfig",
@@ -1658,7 +1707,7 @@
       "file_type": "code",
       "norm_label": "sampleconfig",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L221"
+      "source_location": "L209"
     },
     {
       "id": "src_helper_composer_samplemodels",
@@ -1669,7 +1718,7 @@
       "file_type": "code",
       "norm_label": "samplemodels",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L222"
+      "source_location": "L210"
     },
     {
       "id": "src_helper_composer_tools",
@@ -1680,7 +1729,29 @@
       "file_type": "code",
       "norm_label": "tools",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L133"
+      "source_location": "L121"
+    },
+    {
+      "id": "src_helper_contextgenerator",
+      "label": "contextGenerator.ts",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": "contextgenerator.ts",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_models_index",
+      "label": "models/index.ts",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "composer.ts",
+      "file_type": "code",
+      "norm_label": "models/index.ts",
+      "source_file": "src/models/index.ts",
+      "source_location": "L1"
     },
     {
       "id": "src_models_misc",
@@ -1698,32 +1769,10 @@
       "label": "applyResult.ts",
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "applyresult.ts",
       "source_file": "src/helper/applyResult.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_helper_controlflow",
-      "label": "controlFlow.ts",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "controlflow.ts",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_models_index",
-      "label": "models/index.ts",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "models/index.ts",
-      "file_type": "code",
-      "norm_label": "models/index.ts",
-      "source_file": "src/models/index.ts",
       "source_location": "L1"
     },
     {
@@ -1731,7 +1780,7 @@
       "label": "tools.ts",
       "_origin": "ast",
       "community": 4,
-      "community_name": "models/index.ts",
+      "community_name": "tools.ts",
       "file_type": "code",
       "norm_label": "tools.ts",
       "source_file": "src/models/tools.ts",
@@ -1819,10 +1868,21 @@
       "label": "contract.ts",
       "_origin": "ast",
       "community": 8,
-      "community_name": "contract.ts",
+      "community_name": "controlFlow.ts",
       "file_type": "code",
       "norm_label": "contract.ts",
       "source_file": "src/adapter/contract.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_helper_controlflow",
+      "label": "controlFlow.ts",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "controlFlow.ts",
+      "file_type": "code",
+      "norm_label": "controlflow.ts",
+      "source_file": "src/helper/controlFlow.ts",
       "source_location": "L1"
     },
     {
@@ -2434,7 +2494,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L97",
+      "source_location": "L85",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator_generatecontextbydefault",
+      "target": "src_helper_contextgenerator_describequest",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L53",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator_generatecontextbydefault",
+      "target": "src_helper_contextgenerator_ismemoforhat",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -2536,6 +2620,42 @@
       "weight": 1.0
     },
     {
+      "source": "src_adapter_contract",
+      "target": "src_models_index_basecontrolstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_adapter_contract",
+      "target": "src_models_index_controlstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_adapter_contract",
+      "target": "src_models_index_memo",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
       "source": "src_helper_applyresult",
       "target": "src_models_tools_toolresult",
       "relation": "imports",
@@ -2596,6 +2716,66 @@
       "weight": 1.0
     },
     {
+      "source": "src_helper_contextgenerator",
+      "target": "src_models_index_config",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_models_index_controlstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_models_index_memo",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_models_misc_quest",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_models_tools_tool",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
       "source": "src_helper_controlflow",
       "target": "src_models_index_config",
       "relation": "imports",
@@ -2609,31 +2789,31 @@
     },
     {
       "source": "src_helper_controlflow",
+      "target": "src_models_index_controlstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_controlflow",
+      "target": "src_models_index_controltool",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/controlFlow.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_controlflow",
       "target": "src_models_index_memo",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L3",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_controlflow",
-      "target": "src_models_index_statewrapper",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/helper/controlFlow.ts",
-      "source_location": "L3",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_controlflow",
-      "target": "src_models_index_systemtool",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -2704,6 +2884,19 @@
       "weight": 1.0
     },
     {
+      "source": "src_adapter_contract",
+      "target": "src_models_index",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L1",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
       "source": "src_helper_applyresult",
       "target": "src_models_tools",
       "relation": "imports_from",
@@ -2768,6 +2961,19 @@
       "weight": 1.0
     },
     {
+      "source": "src_helper_contextgenerator",
+      "target": "src_models_index",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L1",
+      "type_only": true,
+      "weight": 1.0
+    },
+    {
       "source": "src_helper_controlflow",
       "target": "src_models_index",
       "relation": "imports_from",
@@ -2781,6 +2987,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_adapter_contract_runner_generatecontext",
+      "target": "src_models_index_controlstate",
+      "relation": "references",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "parameter_type",
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
       "source": "src_helper_composer_configcomposer_addquest",
       "target": "src_models_misc_quest",
       "relation": "references",
@@ -2789,7 +3007,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L38",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -2801,7 +3019,7 @@
       "confidence_score": 1.0,
       "context": "parameter_type",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L24",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -2813,7 +3031,7 @@
       "confidence_score": 1.0,
       "context": "return_type",
       "source_file": "src/helper/composer.ts",
-      "source_location": "L59",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -3110,18 +3328,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L10",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
       "source": "src_adapter_contract",
-      "target": "src_adapter_contract_statechanges",
+      "target": "src_adapter_contract_paramchanges",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L12",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -3132,7 +3350,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L2",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -3143,7 +3361,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L31",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -3154,7 +3372,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L37",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -3500,17 +3718,6 @@
     },
     {
       "source": "src_helper_composer",
-      "target": "src_helper_composer_assertnoquestcycle",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L109",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_composer",
       "target": "src_helper_composer_hatcomposer",
       "relation": "contains",
       "_origin": "ast",
@@ -3528,7 +3735,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L125",
+      "source_location": "L113",
       "weight": 1.0
     },
     {
@@ -3539,7 +3746,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L131",
+      "source_location": "L119",
       "weight": 1.0
     },
     {
@@ -3550,7 +3757,29 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L133",
+      "source_location": "L121",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_composer",
+      "target": "src_helper_composer_hat1composer",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L149",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_composer",
+      "target": "src_helper_composer_hat2composer",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L159",
       "weight": 1.0
     },
     {
@@ -3566,35 +3795,13 @@
     },
     {
       "source": "src_helper_composer",
-      "target": "src_helper_composer_hat1composer",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L161",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_composer",
-      "target": "src_helper_composer_hat2composer",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L171",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_composer",
       "target": "src_helper_composer_hat3composer",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L186",
+      "source_location": "L174",
       "weight": 1.0
     },
     {
@@ -3605,7 +3812,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L195",
+      "source_location": "L183",
       "weight": 1.0
     },
     {
@@ -3616,7 +3823,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L204",
+      "source_location": "L192",
       "weight": 1.0
     },
     {
@@ -3627,7 +3834,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L213",
+      "source_location": "L201",
       "weight": 1.0
     },
     {
@@ -3638,7 +3845,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L221",
+      "source_location": "L209",
       "weight": 1.0
     },
     {
@@ -3649,7 +3856,62 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L222",
+      "source_location": "L210",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_composer",
+      "target": "src_helper_composer_assertnoquestcycle",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/composer.ts",
+      "source_location": "L97",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_helper_contextgenerator_generatecontextbydefault",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_helper_contextgenerator_describequest",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L77",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_helper_contextgenerator_ismemoforhat",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L92",
+      "weight": 1.0
+    },
+    {
+      "source": "src_helper_contextgenerator",
+      "target": "src_helper_contextgenerator_getexposedtools",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/helper/contextGenerator.ts",
+      "source_location": "L97",
       "weight": 1.0
     },
     {
@@ -3720,24 +3982,35 @@
     },
     {
       "source": "src_models_index",
-      "target": "src_models_index_statewrapper",
+      "target": "src_models_index_basecontrolstate",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/models/index.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
       "source": "src_models_index",
-      "target": "src_models_index_systemtool",
+      "target": "src_models_index_controlstate",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/models/index.ts",
-      "source_location": "L29",
+      "source_location": "L28",
+      "weight": 1.0
+    },
+    {
+      "source": "src_models_index",
+      "target": "src_models_index_controltool",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/models/index.ts",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -4028,18 +4301,29 @@
     },
     {
       "source": "src_adapter_contract_runner",
+      "target": "src_adapter_contract_runner_run",
+      "relation": "method",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/adapter/contract.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_adapter_contract_runner",
       "target": "src_adapter_contract_runner_registerstream",
       "relation": "method",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/adapter/contract.ts",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
       "source": "src_adapter_contract_runner",
-      "target": "src_adapter_contract_runner_run",
+      "target": "src_adapter_contract_runner_generatecontext",
       "relation": "method",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4270,24 +4554,13 @@
     },
     {
       "source": "src_helper_composer_configcomposer",
-      "target": "src_helper_composer_configcomposer_constructor",
-      "relation": "method",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L22",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_composer_configcomposer",
       "target": "src_helper_composer_configcomposer_appendtools",
       "relation": "method",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L24",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -4298,7 +4571,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L32",
+      "source_location": "L29",
       "weight": 1.0
     },
     {
@@ -4309,18 +4582,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L38",
-      "weight": 1.0
-    },
-    {
-      "source": "src_helper_composer_configcomposer",
-      "target": "src_helper_composer_configcomposer_setinitialhat",
-      "relation": "method",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/helper/composer.ts",
-      "source_location": "L45",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -4331,7 +4593,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L51",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -4342,10 +4604,10 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/helper/composer.ts",
-      "source_location": "L59",
+      "source_location": "L51",
       "weight": 1.0
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "1a5b0424eee0096e4a6e0345da4a4f10aa20690c"
+  "built_at_commit": "ff43a0be01a755da398547fbdf403cbc6637576c"
 }

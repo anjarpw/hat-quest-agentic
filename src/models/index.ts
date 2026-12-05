@@ -16,19 +16,23 @@ export type Memo = {
     message: string
     hatNames?: string[]
 } 
-export type StateWrapper<S> = {
+
+export type BaseControlState<S> = {
     state:S
     memos: Memo[]
-    invocationHistory: Readonly<PostCheckParams<any, S>>[]
     currentHat: string
     questsInCheck: Record<string, boolean>
-    configRef: Readonly<Config<S>>
-    getContext(): string
+
 }
 
-export type SystemTool<P> = {
+export type ControlState<S> = BaseControlState<S> & {
+    invocationHistory: Readonly<PostCheckParams<any, S>>[]
+    configRef: Readonly<Config<S>>
+}
+
+export type ControlTool<P> = {
   name: string;
   description: string;
   paramsSchema: object;
-  invoke: (params: P, prevState: Readonly<StateWrapper<any>>) => Promise<StateWrapper<any>>;
+  invoke: (params: P, prevState: Readonly<ControlState<any>>) => Promise<ControlState<any>>;
 }
