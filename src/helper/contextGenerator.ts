@@ -17,7 +17,7 @@ export async function generateContextByDefault(controlState: ControlState<any>):
     // explain about the current hat
     if (currentHat) {
         const hatLines = [`## Current hat: ${currentHat.name}`, currentHat.description]
-        const baselineContext = await currentHat.getBaselineContext()
+        const baselineContext = await currentHat.getBaselineContext(controlState.state)
         if (baselineContext) hatLines.push("", baselineContext)
         sections.push(hatLines.join("\n"))
     } else {
@@ -34,12 +34,7 @@ export async function generateContextByDefault(controlState: ControlState<any>):
     }
 
     // explain about unfulfilled quests
-    // a quest with isDone is completed by the state itself; the others by CF_markQuestAsCompleted
-    const isCompleted = (questName: string) => {
-        const quest = config.quests[questName]
-        if (quest?.isDone) return quest.isDone(controlState.state)
-        return controlState.questsInCheck[questName] === true
-    }
+    const isCompleted = (questName: string) => isQuestCompleted(controlState, questName)
     const unfulfilledQuests = Object.values(config.quests).filter(q => !isCompleted(q.name))
 
     if (unfulfilledQuests.length === 0) {
@@ -74,6 +69,19 @@ export async function generateContextByDefault(controlState: ControlState<any>):
     }
 
     return sections.join("\n\n")
+}
+
+/**
+ * Whether a quest is completed:
+ * - a quest not in the config has nothing left to do, so it counts as completed
+ * - a quest with isDone is completed by the state itself
+ * - the others by CF_markQuestAsCompleted
+ */
+export function isQuestCompleted<S>(controlState: Readonly<ControlState<S>>, questName: string): boolean {
+    const quest = controlState.configRef.quests[questName]
+    if (!quest) return true
+    if (quest.isDone) return quest.isDone(controlState.state)
+    return controlState.questsInCheck[questName] === true
 }
 
 function describeQuest(quest: Quest<any>): string {

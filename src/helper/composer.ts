@@ -9,13 +9,13 @@ import type { Tool } from "../models/tools.js";
  * The config stays model- and framework-agnostic: a hat only names its model (`llmModelName`);
  * the runner (e.g. an adapter) decides how to build it.
  */
-export type HatComposer = Hat & {
+export type HatComposer<S = any> = Hat<S> & {
     recommendedQuestNames?: string[];
 };
 
 export class ConfigComposer<S> {
     private readonly tools = new Map<string, Tool<any, S>>();
-    private readonly hats = new Map<string, HatComposer>();
+    private readonly hats = new Map<string, HatComposer<S>>();
     private readonly quests = new Map<string, Quest<S>>();
 
     appendTools(tools: Tool<any, S>[]): this {
@@ -26,7 +26,7 @@ export class ConfigComposer<S> {
         return this;
     }
 
-    addHat(hatComposer: HatComposer): this {
+    addHat(hatComposer: HatComposer<S>): this {
         if (this.hats.has(hatComposer.name)) throw new Error(`Duplicate hat name: "${hatComposer.name}"`);
         this.hats.set(hatComposer.name, hatComposer);
         return this;
@@ -43,7 +43,7 @@ export class ConfigComposer<S> {
         if (!this.hats.has(initialHatName)) throw new Error(`Unknown initial hat: "${initialHatName}"`);
 
         // hats: check their tools exist, strip composer-only fields
-        const hats: Record<string, Hat> = {};
+        const hats: Record<string, Hat<S>> = {};
         for (const { recommendedQuestNames, ...hat } of this.hats.values()) {
             for (const toolName of hat.toolNames) {
                 if (!this.tools.has(toolName)) throw new Error(`Hat "${hat.name}" uses unknown tool "${toolName}"`);

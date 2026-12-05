@@ -131,8 +131,8 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...getExposedTools(s.currentHat, this.config).map((t) => toolDefinition(t.name, t.description, t.paramsSchema)),
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
-        console.log("MESSAGE LENGTH", s.messages.length, s.messages.reduce((prev, curr) => prev + curr.text.split(" ").length, 0))
         const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...recentExchange(s.messages)];
+        console.log("MESSAGE LENGTH", messages.length, messages.reduce((prev, curr) => prev + curr.text.split(" ").length, 0))
         console.log("MESSAGES", messages)
 //        console.log("MESSAGES", messages)
         const reply = await model.bindTools(tools).invoke(messages);

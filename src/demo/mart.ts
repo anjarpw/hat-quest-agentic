@@ -1,7 +1,9 @@
 // The FamilyMart cashier demo: one stateful class, see README.md.
 // Every method is async, checks that it is allowed, appends one entry to the activity log, and throws
-// (logging nothing) when it is not allowed. Only `scanItem` and `closeSale` change anything else.
+// (logging nothing) when it is not allowed. Only `scanItem`, the preparation steps (a unit's status)
+// and `closeSale` change anything else.
 // Callers name items by their human name (case-insensitive); the SKU stays an internal key.
+// Each scanned unit is its own basket line with a basket id (B1, B2, ...) and a status.
 
 export type ItemType = "coffee" | "food" | "other";
 
@@ -17,16 +19,25 @@ export interface Item {
     type: ItemType;
 }
 
+/**
+ * Where one basket unit stands. Coffee and food start "pending", are "preparing" after their first step
+ * and "prepared" after their last; anything else is "ready" as soon as it is scanned.
+ */
+export type BasketStatus = "pending" | "preparing" | "prepared" | "ready";
+
+/** One scanned unit: scanning 2 lattes adds two lines. */
 export interface BasketLine {
+    /** Names this unit within the sale, e.g. "B3"; numbering restarts after closeSale. */
+    basketId: string;
     sku: string;
-    quantity: number;
+    status: BasketStatus;
 }
 
 export type LogEntry =
-    | { action: "scanItem"; sku: string; quantity: number }
-    | { action: "placeCup" | "brewCoffee" | "addIce" | "sealLid"; sku: string }
-    | { action: "addSyrup"; sku: string; syrupName: string }
-    | { action: "unwrapFood" | "reheatFood" | "addCutlery"; sku: string }
+    | { action: "scanItem"; sku: string; quantity: number; basketIds: string[] }
+    | { action: "placeCup" | "brewCoffee" | "addIce" | "sealLid"; sku: string; basketId: string }
+    | { action: "addSyrup"; sku: string; basketId: string; syrupName: string }
+    | { action: "unwrapFood" | "reheatFood" | "addCutlery"; sku: string; basketId: string }
     | { action: "showTotal"; total: number }
     | { action: "receiveCash"; amount: number }
     | { action: "giveChange"; change: number }
@@ -71,9 +82,11 @@ const find = <T>(entries: LogEntry[], action: Action): T | undefined =>
 
 const did = (entries: LogEntry[], action: Action): boolean => entries.some((e) => e.action === action);
 
-/** How many times `action` was done on `sku` in the current sale. */
-const stepCount = (entries: LogEntry[], action: Action, sku: string): number =>
-    entries.filter((e) => e.action === action && "sku" in e && e.sku === sku).length;
+/** The actions done on one basket unit in the current sale, in order. */
+export const stepsDone = (state: Readonly<MartState>, basketId: string): Action[] =>
+    currentSale(state)
+        .filter((e) => "basketId" in e && e.basketId === basketId)
+        .map((e) => e.action);
 
 export const itemOf = (state: Readonly<MartState>, sku: string): Item | undefined =>
     state.items.find((i) => i.sku === sku);
@@ -97,48 +110,65 @@ export interface ItemListing {
 export const listItems = (state: Readonly<MartState>): ItemListing[] =>
     state.items.map(({ name, type, price, quantity }) => ({ name, type, price, inStock: quantity }));
 
+/** What happens to an item of this type after it is scanned, for a prompt. */
+export const preparationNote = (type: ItemType): string =>
+    PREPARATION[type].length
+        ? `once scanned, each one needs ${PREPARATION[type].join(" -> ")}`
+        : "scan only, nothing to prepare";
+
 /** The item list as text, one line per item, for a prompt. */
 export const describeItems = (state: Readonly<MartState>): string =>
     listItems(state)
-        .map((i) => `- ${i.name} (${i.type}): Rp ${i.price.toLocaleString("en-US")}, ${i.inStock} in stock`)
+        .map((i) => `- ${i.name} (${i.type}): Rp ${i.price.toLocaleString("en-US")}, ${i.inStock} in stock; ${preparationNote(i.type)}`)
         .join("\n");
 
-/** What the agent may know about one basket line: no SKU. */
+/** What the agent may know about one basket unit: no SKU. */
 export interface BasketListing {
+    basketId: string;
     name: string;
     type: ItemType;
-    quantity: number;
-    /** Price of one, in rupiah. */
+    /** Price of the unit, in rupiah. */
     price: number;
-    /** Price × quantity, in rupiah. */
-    subtotal: number;
+    status: BasketStatus;
 }
 
-/** The items scanned into the basket, by human name, in scanning order. */
+/** The units scanned into the basket, by human name, in scanning order. */
 export const scannedItems = (state: Readonly<MartState>): BasketListing[] =>
-    state.basket.map((line) => {
-        const item = itemOf(state, line.sku);
-        const price = item?.price ?? 0;
-        return { name: item?.name ?? "unknown item", type: item?.type ?? "other", quantity: line.quantity, price, subtotal: price * line.quantity };
+    state.basket.map(({ basketId, sku, status }) => {
+        const item = itemOf(state, sku);
+        return { basketId, name: item?.name ?? "unknown item", type: item?.type ?? "other", price: item?.price ?? 0, status };
     });
 
+/** How many units of the SKU are in the basket. */
 export const basketQuantity = (state: Readonly<MartState>, sku: string): number =>
-    state.basket.find((l) => l.sku === sku)?.quantity ?? 0;
+    state.basket.filter((l) => l.sku === sku).length;
 
-/** The basket's total: each line's price × quantity, added up. */
+/** The basket's total: every unit's price, added up. */
 export const basketTotal = (state: Readonly<MartState>): number =>
-    state.basket.reduce((sum, l) => sum + (itemOf(state, l.sku)?.price ?? 0) * l.quantity, 0);
+    state.basket.reduce((sum, l) => sum + (itemOf(state, l.sku)?.price ?? 0), 0);
 
-/** True when every unit of the SKU's basket quantity has been through its last preparation step. */
-export function isReady(state: Readonly<MartState>, sku: string): boolean {
-    const steps = PREPARATION[itemOf(state, sku)?.type ?? "other"];
-    const last = steps[steps.length - 1];
-    return !last || stepCount(currentSale(state), last, sku) >= basketQuantity(state, sku);
+/** A unit can be paid for once it is "ready" (nothing to prepare) or "prepared". */
+export const isUnitReady = (line: Readonly<BasketLine>): boolean => line.status === "ready" || line.status === "prepared";
+
+/** The first preparation step this unit still needs; undefined when it needs none. */
+export function nextStep(state: Readonly<MartState>, line: Readonly<BasketLine>): Action | undefined {
+    const done = stepsDone(state, line.basketId);
+    return PREPARATION[itemOf(state, line.sku)?.type ?? "other"].find((step) => !done.includes(step));
 }
 
-/** Names of the basket items that still need preparing. */
+/** One unit as text, e.g. "B3 Caffe latte: preparing, next step sealLid". */
+export function unitStatus(state: Readonly<MartState>, line: Readonly<BasketLine>): string {
+    const next = nextStep(state, line);
+    return `${line.basketId} ${itemOf(state, line.sku)?.name ?? line.sku}: ${line.status}${next ? `, next step ${next}` : ""}`;
+}
+
+/** Every basket unit of the SKU with its status, e.g. "B2 Caffe latte: prepared; B3 Caffe latte: pending, next step placeCup". */
+export const preparationStatus = (state: Readonly<MartState>, sku: string): string =>
+    state.basket.filter((l) => l.sku === sku).map((l) => unitStatus(state, l)).join("; ");
+
+/** The basket units that still need preparing, e.g. "B3 Caffe latte". */
 export const pendingPreparation = (state: Readonly<MartState>): string[] =>
-    state.basket.filter((l) => !isReady(state, l.sku)).map((l) => itemOf(state, l.sku)?.name ?? l.sku);
+    state.basket.filter((l) => !isUnitReady(l)).map((l) => `${l.basketId} ${itemOf(state, l.sku)?.name ?? l.sku}`);
 
 /** How far the current sale's payment has got. */
 export function paymentProgress(state: Readonly<MartState>) {
@@ -162,16 +192,18 @@ const rupiah = (amount: number): string => `Rp ${amount.toLocaleString("en-US")}
 /** One log entry as a plain sentence, naming items by their human name. */
 export function narrate(state: Readonly<MartState>, entry: LogEntry): string {
     const name = (sku: string) => itemOf(state, sku)?.name ?? sku;
+    /** "the Caffe latte B3" */
+    const unit = (e: { sku: string; basketId: string }) => `the ${name(e.sku)} ${e.basketId}`;
     switch (entry.action) {
-        case "scanItem": return `Scanned ${entry.quantity} × ${name(entry.sku)} into the basket.`;
-        case "placeCup": return `Placed a cup under the machine for a ${name(entry.sku)}.`;
-        case "brewCoffee": return `Brewed a ${name(entry.sku)} into the cup.`;
-        case "addSyrup": return `Added ${entry.syrupName} syrup to a ${name(entry.sku)}.`;
-        case "addIce": return `Added ice to a ${name(entry.sku)}.`;
-        case "sealLid": return `Sealed the lid on a ${name(entry.sku)}.`;
-        case "unwrapFood": return `Unwrapped a ${name(entry.sku)}.`;
-        case "reheatFood": return `Reheated a ${name(entry.sku)} in the microwave.`;
-        case "addCutlery": return `Added cutlery to a ${name(entry.sku)}.`;
+        case "scanItem": return `Scanned ${entry.quantity} × ${name(entry.sku)} into the basket as ${entry.basketIds.join(", ")}.`;
+        case "placeCup": return `Placed a cup under the machine for ${unit(entry)}.`;
+        case "brewCoffee": return `Brewed ${unit(entry)} into its cup.`;
+        case "addSyrup": return `Added ${entry.syrupName} syrup to ${unit(entry)}.`;
+        case "addIce": return `Added ice to ${unit(entry)}.`;
+        case "sealLid": return `Sealed the lid on ${unit(entry)}.`;
+        case "unwrapFood": return `Unwrapped ${unit(entry)}.`;
+        case "reheatFood": return `Reheated ${unit(entry)} in the microwave.`;
+        case "addCutlery": return `Added cutlery to ${unit(entry)}.`;
         case "showTotal": return `Showed the customer the total: ${rupiah(entry.total)}.`;
         case "receiveCash": return `Received ${rupiah(entry.amount)} in cash.`;
         case "giveChange": return `Gave ${rupiah(entry.change)} back in change.`;
@@ -220,15 +252,24 @@ export class Mart {
         return listItems(this.state);
     }
 
-    /** The items scanned into the basket so far, with quantities and subtotals. Changes nothing and logs nothing. */
+    /** The units scanned into the basket so far, each with its basket id and status. Changes nothing and logs nothing. */
     async showScannedItemsInBasket(): Promise<BasketListing[]> {
         const lines = scannedItems(this.state);
         this.narrator?.(
             lines.length === 0
                 ? "The basket is empty."
-                : `The basket holds ${lines.map((l) => `${l.quantity} × ${l.name}`).join(", ")}: ${rupiah(basketTotal(this.state))} in all.`,
+                : `The basket holds ${lines.map((l) => `${l.basketId} ${l.name} (${l.status})`).join(", ")}: ${rupiah(basketTotal(this.state))} in all.`,
         );
         return lines;
+    }
+
+    /** Checks that the item has been scanned into the basket and says how far its preparation is. Changes nothing and logs nothing. */
+    async checkItemInBasket(itemName: string): Promise<void> {
+        const item = this.itemNamed(itemName);
+        if (!basketQuantity(this.state, item.sku)) {
+            throw new Error(`${item.name} is not in the basket yet: the cashier must scan it first`);
+        }
+        this.narrator?.(`Checked the basket: ${preparationStatus(this.state, item.sku)}.`);
     }
 
     // Scanning
@@ -243,61 +284,76 @@ export class Mart {
             throw new Error(`Only ${item.quantity} ${item.name} in stock; the basket already has ${inBasket}`);
         }
 
-        const line = this.state.basket.find((l) => l.sku === sku);
-        if (line) line.quantity += quantity;
-        else this.state.basket.push({ sku, quantity });
-        this.log({ action: "scanItem", sku, quantity });
+        // one line per unit, numbered on from the basket: B1, B2, ...
+        const basketIds = Array.from({ length: quantity }, (_, i) => `B${this.state.basket.length + i + 1}`);
+        const status: BasketStatus = item.type === "other" ? "ready" : "pending";
+        for (const basketId of basketIds) this.state.basket.push({ basketId, sku, status });
+        this.log({ action: "scanItem", sku, quantity, basketIds });
     }
 
-    // Preparation: one unit per call
+    // Preparation: one unit per call; without a basket id, the next unit that needs the step
 
-    async placeCup(itemName: string): Promise<void> { this.prepare("coffee", "placeCup", itemName); }
-    async brewCoffee(itemName: string): Promise<void> { this.prepare("coffee", "brewCoffee", itemName); }
-    async addSyrup(itemName: string, syrupName: string): Promise<void> {
+    async placeCup(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "placeCup", itemName, basketId); }
+    async brewCoffee(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "brewCoffee", itemName, basketId); }
+    async addSyrup(itemName: string, syrupName: string, basketId?: string): Promise<void> {
         if (!syrupName.trim()) throw new Error("addSyrup needs a syrup name");
-        this.prepare("coffee", "addSyrup", itemName, { syrupName });
+        this.prepare("coffee", "addSyrup", itemName, basketId, { syrupName });
     }
-    async addIce(itemName: string): Promise<void> { this.prepare("coffee", "addIce", itemName); }
-    async sealLid(itemName: string): Promise<void> { this.prepare("coffee", "sealLid", itemName); }
+    async addIce(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "addIce", itemName, basketId); }
+    async sealLid(itemName: string, basketId?: string): Promise<void> { this.prepare("coffee", "sealLid", itemName, basketId); }
 
-    async unwrapFood(itemName: string): Promise<void> { this.prepare("food", "unwrapFood", itemName); }
-    async reheatFood(itemName: string): Promise<void> { this.prepare("food", "reheatFood", itemName); }
-    async addCutlery(itemName: string): Promise<void> { this.prepare("food", "addCutlery", itemName); }
+    async unwrapFood(itemName: string, basketId?: string): Promise<void> { this.prepare("food", "unwrapFood", itemName, basketId); }
+    async reheatFood(itemName: string, basketId?: string): Promise<void> { this.prepare("food", "reheatFood", itemName, basketId); }
+    async addCutlery(itemName: string, basketId?: string): Promise<void> { this.prepare("food", "addCutlery", itemName, basketId); }
 
     /**
-     * A step is allowed while it has been done fewer times than the step before it (the first: than the basket quantity).
-     * An extra is allowed while a unit has started (first step) and is not finished (last step), at most once per unit.
+     * A step is allowed on a unit when it is the unit's next step; the first step makes it "preparing", the last "prepared".
+     * An extra is allowed on a "preparing" unit, at most once per unit, and leaves its status alone.
+     * Without a basket id, a "preparing" unit that can take the step goes before a "pending" one.
      */
-    private prepare(type: "coffee" | "food", action: Action, itemName: string, details: object = {}): void {
+    private prepare(type: "coffee" | "food", action: Action, itemName: string, basketId: string | undefined, details: object = {}): void {
         console.log("PREPARE is called", type, action, itemName, details)
         const item = this.itemNamed(itemName);
         const { sku, name } = item;
         if (item.type !== type) throw new Error(`${action} is for ${type} items; ${name} is ${item.type}`);
-        const quantity = basketQuantity(this.state, sku);
-        if (!quantity) throw new Error(`${name} is not in the basket`);
+        const units = this.state.basket.filter((l) => l.sku === sku);
+        if (!units.length) throw new Error(`${name} is not in the basket yet: the cashier must scan it first`);
 
         const steps = PREPARATION[type];
-        const index = steps.indexOf(action);
-        const sale = currentSale(this.state);
-        const done = stepCount(sale, action, sku);
+        const isExtra = EXTRAS[type].includes(action);
+        /** Why this unit cannot take the action now; null when it can. */
+        const whyNot = (line: BasketLine): string | null => {
+            if (isExtra) {
+                if (line.status === "pending") return `needs ${steps[0]} first`;
+                if (line.status !== "preparing") return `already ${line.status}, too late for ${action}`;
+                return stepsDone(this.state, line.basketId).includes(action) ? `${action} already done` : null;
+            }
+            const next = nextStep(this.state, line);
+            if (!next) return "already prepared";
+            return next === action ? null : `needs ${next} next`;
+        };
 
-        if (EXTRAS[type].includes(action)) {
-            const first = steps[0]!;
-            const last = steps[steps.length - 1]!;
-            const started = stepCount(sale, first, sku);
-            if (started - stepCount(sale, last, sku) <= 0) throw new Error(`${action} ${name}: needs a unit after ${first} and before ${last}`);
-            if (done >= started) throw new Error(`${action} ${name}: already done for every unit that went through ${first} (${done})`);
-            this.log({ action, sku, ...details } as LogEntry);
-            return;
+        const ids = units.map((l) => l.basketId).join(", ");
+        let line: BasketLine | undefined;
+        if (basketId?.trim()) {
+            const wanted = basketId.trim().toUpperCase();
+            line = units.find((l) => l.basketId.toUpperCase() === wanted);
+            if (!line) {
+                const other = this.state.basket.find((l) => l.basketId.toUpperCase() === wanted);
+                throw new Error(other
+                    ? `${other.basketId} is a ${itemOf(this.state, other.sku)?.name ?? "different item"}, not a ${name}; the ${name} units are ${ids}`
+                    : `No basket id ${basketId.trim()}; the ${name} units are ${ids}`);
+            }
+            const reason = whyNot(line);
+            if (reason) throw new Error(`${action} ${name} ${line.basketId}: ${reason}`);
+        } else {
+            const byStatus = [...units.filter((l) => l.status === "preparing"), ...units.filter((l) => l.status !== "preparing")];
+            line = byStatus.find((l) => whyNot(l) === null);
+            if (!line) throw new Error(`${action} ${name}: no unit can take it now (${units.map((l) => `${l.basketId} ${whyNot(l)}`).join("; ")})`);
         }
-        const previous = steps[index - 1];
-        const allowed = previous ? stepCount(sale, previous, sku) : quantity;
-        if (done >= allowed) {
-            throw new Error(previous
-                ? `${action} ${name}: needs ${previous} first (${done} of ${allowed} done)`
-                : `${action} ${name}: all ${quantity} already started`);
-        }
-        this.log({ action, sku } as LogEntry);
+
+        if (!isExtra) line.status = action === steps[steps.length - 1] ? "prepared" : "preparing";
+        this.log({ action, sku, basketId: line.basketId, ...details } as LogEntry);
     }
 
     // Payment
@@ -306,7 +362,15 @@ export class Mart {
         if (paymentProgress(this.state).totalShown) throw new Error("The total has already been shown");
         if (!this.state.basket.length) throw new Error("The basket is empty");
         const pending = pendingPreparation(this.state);
-        if (pending.length) throw new Error(`Not ready yet: ${pending.join(", ")}`);
+        if (pending.length) {
+            const details = this.state.basket
+                .filter((l) => !isUnitReady(l))
+                .map((l) => {
+                    const who = itemOf(this.state, l.sku)?.type === "coffee" ? "the barista" : "the cooker";
+                    return `${unitStatus(this.state, l)} (prepared by ${who})`;
+                });
+            throw new Error(`Not ready yet, switch hats to prepare: ${details.join("; ")}`);
+        }
         this.log({ action: "showTotal", total: basketTotal(this.state) });
     }
 
@@ -350,7 +414,7 @@ export class Mart {
     /** Takes the basket off the stock and empties it: the sale is final. */
     async closeSale(): Promise<void> {
         if (!paymentProgress(this.state).bagged) throw new Error("Bag the items first");
-        for (const line of this.state.basket) itemOf(this.state, line.sku)!.quantity -= line.quantity;
+        for (const line of this.state.basket) itemOf(this.state, line.sku)!.quantity -= 1;
         this.state.basket = [];
         this.log({ action: "closeSale" });
     }

@@ -4,7 +4,7 @@ export * from './misc.js'
 export * from './tools.js'
 
 export type Config<S> = {
-  hats: Record<string, Hat>; // keyed by hat name
+  hats: Record<string, Hat<S>>; // keyed by hat name
   quests: Record<string, Quest<S>>; // keyed by quest name
   initialState: S;
   initialHatName: string;
