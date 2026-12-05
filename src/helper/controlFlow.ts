@@ -67,22 +67,26 @@ export function generateMarkQuestAsCompleted(paramsSchema: object): ControlTool<
                     }]
                 }
             }
-            if(quest.isDone){
+            if (!quest.setDone) {
                 return {
                     ...prevState,
                     memos: [...prevState.memos, {
                         tags: ["system"],
-                        message: `Failed to mark the quest: ${params.questName} to complete, the completion is directly implied from state through isDone function check`
+                        message: `Failed to mark the quest: ${params.questName} to complete, it is checked automatically from the state: work on its definition of done instead`
                     }]
-                }                
-            }
-            return {
-                ...prevState,
-                questsInCheck: {
-                    ...prevState.questsInCheck,
-                    [params.questName]: true
                 }
             }
+            const state = quest.setDone(prevState.state)
+            if (!quest.isDone(state)) {
+                return {
+                    ...prevState,
+                    memos: [...prevState.memos, {
+                        tags: ["system"],
+                        message: `Failed to mark the quest: ${params.questName} to complete, the state still does not meet it`
+                    }]
+                }
+            }
+            return { ...prevState, state }
         }
     }
 }

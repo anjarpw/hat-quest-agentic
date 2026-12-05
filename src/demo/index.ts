@@ -10,7 +10,11 @@ import { ChatOllama } from "@langchain/ollama";
 import { LangGraphRunner } from "../adapter/langgraph.ts/index.js";
 import type { ControlState } from "../models/index.js";
 import { martConfig } from "./config.js";
-import { narrate, type MartState } from "./mart.js";
+import type { MartState } from "./mart.js";
+
+/** Each quest's completion, read from the state (there is no quest flag of its own). */
+const questsOf = (state: MartState) =>
+    Object.fromEntries(Object.values(martConfig.quests).map((q) => [q.name, q.isDone(state)]));
 
 // Variables already set in the shell win over the file.
 if (existsSync(".env")) process.loadEnvFile(".env");
@@ -63,13 +67,15 @@ runner.registerStream((change) => {
     }
     for (const event of change.toolCalls ?? []) {
         if (event.type === "call") {
-            if (event.reasoning) console.log(`  💭 ${event.reasoning.replace(/\n/g, "\n     ")}`);
+            if (event.reasoning) console.log(`  💡 ${event.reasoning.replace(/\n/g, "\n     ")}`);
             console.log(`  🔧 ${event.toolName}(${JSON.stringify(event.params)})`);
-        } else console.log(`  ↩️  ${event.toolName}: ${event.response.replace(/\n/g, "\n     ")}`);
+        } else console.log(`    ↩️  ${event.toolName}: ${event.response.replace(/\n/g, "\n     ")}`);
     }
-    if (change.state?.type === "before-after" && change.state.after) lastState = change.state.after;
-    if (change.questsInCheck?.type === "before-after") {
-        console.log("  📜 quests marked:", JSON.stringify(change.questsInCheck.after));
+    if (change.state?.type === "before-after" && change.state.after) {
+        const before = JSON.stringify(lastState ? questsOf(lastState) : undefined);
+        lastState = change.state.after;
+        const after = JSON.stringify(questsOf(lastState));
+        if (after !== before) console.log("  📜 quests:", after);
     }
     if (change.memos?.type === "array-in-out") {
         for (const m of change.memos.takenIn) console.log(`  📝 [${m.tags.join(", ")}] ${m.message}`);
@@ -84,6 +90,6 @@ const started = Date.now();
 await runner.run(query);
 
 console.log(`\nDone in ${((Date.now() - started) / 1000).toFixed(1)}s.`);
-const lastEntry = lastState?.activityLog.at(-1);
-console.log("Basket:", JSON.stringify(lastState?.basket));
-console.log("Last action:", lastState && lastEntry ? narrate(lastState, lastEntry) : "none");
+console.log("Final state:");
+console.log(lastState ? JSON.stringify(lastState, null, 2) : "  (no state reported)");
+if (lastState) console.log("Quests:", JSON.stringify(questsOf(lastState)));

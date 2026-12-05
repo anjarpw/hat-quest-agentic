@@ -22,8 +22,6 @@ export type BaseControlState<S> = {
     state:S
     memos: Memo[]
     currentHat: string
-    questsInCheck: Record<string, boolean>
-
 }
 
 export type ControlState<S> = BaseControlState<S> & {

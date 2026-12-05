@@ -41,7 +41,7 @@ export async function generateContextByDefault(controlState: ControlState<any>, 
     if (unfulfilledQuests.length === 0) {
         sections.push("## Quests\nAll quests are completed.")
     } else {
-        // for each, tell whether its flag can be set now, or which quests block it
+        // for each, tell whether it can be worked on now, or which quests block it
         const ready = unfulfilledQuests.filter(q => q.requiredQuestNames.every(isCompleted))
         const blocked = unfulfilledQuests.filter(q => !ready.includes(q))
 
@@ -87,16 +87,13 @@ export async function generateContextByDefault(controlState: ControlState<any>, 
 }
 
 /**
- * Whether a quest is completed:
- * - a quest not in the config has nothing left to do, so it counts as completed
- * - a quest with isDone is completed by the state itself
- * - the others by CF_markQuestAsCompleted
+ * Whether a quest is completed, read from the state through its isDone
+ * (CF_markQuestAsCompleted changes the state through setDone, it keeps no flag of its own).
+ * A quest not in the config has nothing left to do, so it counts as completed.
  */
 export function isQuestCompleted<S>(controlState: Readonly<ControlState<S>>, questName: string): boolean {
     const quest = controlState.configRef.quests[questName]
-    if (!quest) return true
-    if (quest.isDone) return quest.isDone(controlState.state)
-    return controlState.questsInCheck[questName] === true
+    return !quest || quest.isDone(controlState.state)
 }
 
 function describeQuest(quest: Quest<any>): string {
@@ -107,11 +104,10 @@ function describeQuest(quest: Quest<any>): string {
     if (quest.suggestedHatNames.length > 0) {
         lines.push(`  suggested hats: ${quest.suggestedHatNames.join(", ")}`)
     }
-    if (quest.isDone) {
-        lines.push("  checked automatically from the state: do not mark it yourself")
-    }else{
+    if (quest.setDone) {
         lines.push(`  when done, call the CF_markQuestAsCompleted tool with its questName param set to "${quest.name}"`)
-
+    } else {
+        lines.push("  checked automatically from the state: do not mark it yourself")
     }
     return lines.join("\n")
 }

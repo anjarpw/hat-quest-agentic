@@ -21,7 +21,8 @@ A cashier serving a customer needs to track:
 |---|---|
 | Items in the basket | `basket`: one line per scanned unit, with its own id (`B1`, `B2`, ...) |
 | Status of each item | `status`: `pending` or `ready`, plus `currentPreparationStep` for coffee and food |
-| Whether payment is done | Derived by `paymentProgress(state)` from `activityLog` (total shown, paid, change given, ...) |
+| Whether scanning is finished | `scanConfirmed`: set when the agent marks the `scan` quest, cleared by any later scan |
+| Whether payment is done | `payment`: flags `totalShown`, `paid`, `changeGiven`, `receiptPrinted`, `bagged`, `saleClosed`, plus the amounts |
 | What can be sold | `items`: name, stock, price and type |
 
 For example, a basket half way through preparation:
@@ -60,8 +61,9 @@ A quest says what to aim for.
 
 - Describes what to do
 - Contains a definition of done, read by the LLM
-- Directs how the state should end up. With `isDone(state)`, code checks the state; without it, the
-  agent marks the quest with `CF_markQuestAsCompleted`
+- Directs how the state should end up. `isDone(state)` is required and is the only source of
+  completion: a quest has no flag of its own. An optional `setDone(state)` lets the agent mark the
+  quest with `CF_markQuestAsCompleted`, which changes the state so that `isDone` becomes true
 - May require other quests first, and may suggest which hat to wear
 
 ### Memo
@@ -86,9 +88,9 @@ chicken bento, and pays with a Rp 100,000 note.
 
 | Quest | Requires | Done when | Checked by |
 |---|---|---|---|
-| `scan` | - | Everything the customer brought or asked for is in the basket | The agent marks it: only it knows the request |
-| `prepare` | `scan` | Every coffee and food unit is ready | `isDone(state)` |
-| `pay` | `scan`, `prepare` | Paid, receipt printed, items bagged, sale closed | `isDone(state)` |
+| `scan` | - | Everything the customer brought or asked for is in the basket | The agent marks it (`setDone` sets `scanConfirmed`): only it knows the request |
+| `prepare` | `scan` | Every coffee and food unit is ready | `isDone(state)` only |
+| `pay` | `scan`, `prepare` | Paid, receipt printed, items bagged, sale closed | `isDone(state)` only |
 
 An expected run:
 
@@ -146,8 +148,7 @@ npm run demo
 
 ## Current limitations
 
-- The whole state is sent on every call. A growing field, such as the demo's `activityLog`, still
-  makes the context grow. Token savings have not been measured here.
+- The whole state is sent on every call. Token savings have not been measured here.
 - No guardrails on the query, hat change or ending, and no pause for a human: a check that answers
   `ask` is only reported to the LLM.
 - A reply without tool calls ends the run, even with quests still open.

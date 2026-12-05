@@ -32,7 +32,6 @@ function graphAnnotation<S>() {
         state: Annotation<S>(),
         memos: Annotation<Memo[]>(),
         currentHat: Annotation<string>(),
-        questsInCheck: Annotation<Record<string, boolean>>(),
         invocationHistory: Annotation<Readonly<PostCheckParams<any, S>>[]>(),
     });
 }
@@ -69,13 +68,11 @@ export class LangGraphRunner<S> implements Runner<S> {
             state: structuredClone(this.config.initialState),
             memos: [],
             currentHat: this.config.initialHatName,
-            // every quest in the config starts unchecked
-            questsInCheck: Object.fromEntries(Object.keys(this.config.quests).map((name) => [name, false])),
             invocationHistory: [],
         };
 
         // the listeners first get the starting point, then one diff per node that changed something
-        let current: BaseControlState<S> = { state: initial.state, memos: [], currentHat: initial.currentHat, questsInCheck: initial.questsInCheck };
+        let current: BaseControlState<S> = { state: initial.state, memos: [], currentHat: initial.currentHat };
         this.emit({
             state: { type: "before-after", before: undefined, after: initial.state },
             currentHat: { type: "before-after", before: undefined, after: initial.currentHat },
@@ -204,7 +201,6 @@ export class LangGraphRunner<S> implements Runner<S> {
             state: cs.state,
             memos: cs.memos,
             currentHat: cs.currentHat,
-            questsInCheck: cs.questsInCheck,
             invocationHistory: cs.invocationHistory,
         };
     }
@@ -216,7 +212,6 @@ export class LangGraphRunner<S> implements Runner<S> {
             state: s.state,
             memos: s.memos,
             currentHat: s.currentHat,
-            questsInCheck: s.questsInCheck,
             invocationHistory: s.invocationHistory,
             configRef: this.config,
         };
@@ -246,7 +241,7 @@ async function runControlTool<S>(tool: ControlTool<any>, args: unknown, cs: Cont
     const failures = next.memos.filter((m) => !cs.memos.includes(m) && m.tags.includes("system"));
     if (failures.length > 0) return { next, message: failures.map((m) => m.message).join("\n") };
     if (next.currentHat !== cs.currentHat) return { next, message: `Now wearing the ${next.currentHat} hat.` };
-    if (next === cs || next.currentHat === cs.currentHat && next.memos === cs.memos && next.questsInCheck === cs.questsInCheck) {
+    if (next === cs || next.currentHat === cs.currentHat && next.memos === cs.memos && next.state === cs.state) {
         return { next, message: "Nothing changed." };
     }
     return { next, message: "Done." };
@@ -476,10 +471,6 @@ function diffControlState<S>(
     if (update.currentHat !== undefined && update.currentHat !== current.currentHat) {
         change.currentHat = { type: "before-after", before: current.currentHat, after: update.currentHat };
         next.currentHat = update.currentHat;
-    }
-    if (update.questsInCheck !== undefined && update.questsInCheck !== current.questsInCheck) {
-        change.questsInCheck = { type: "before-after", before: current.questsInCheck, after: update.questsInCheck };
-        next.questsInCheck = update.questsInCheck;
     }
     if (update.memos !== undefined && update.memos !== current.memos) {
         const takenOut = current.memos.filter((m) => !update.memos!.includes(m));

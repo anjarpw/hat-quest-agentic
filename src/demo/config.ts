@@ -220,10 +220,24 @@ function describeBasketToPrepare(state: Readonly<MartState>, type: ItemType): st
  * with units still pending, the hat that prepares each of their types.
  */
 function cashierNextStep(state: Readonly<MartState>): string {
+    const p = paymentProgress(state);
+    if (p.saleClosed) return "The sale is closed: every payment step is done.";
+    if (p.totalShown) return paymentNextStep(p);
     if (!state.basket.length) return "Next: scan the customer's items.";
     const handovers = pendingHandovers(state);
     if (!handovers.length) return "Every item in the basket is ready: continue to payment, starting with showTotal.";
     return ["The basket has something pending: check the item type, you can act as the cooker or the barista.", ...handovers].join("\n");
+}
+
+/** Once the total is shown, the one payment step left to do next; the sale is not finished until closeSale. */
+function paymentNextStep(p: ReturnType<typeof paymentProgress>): string {
+    const rp = (amount: number) => `Rp ${amount.toLocaleString("en-US")}`;
+    const next = (step: string) => `Payment in progress, not finished until closeSale. Next: ${step}.`;
+    if (!p.paid) return next(`take the payment of ${rp(p.total)}: receiveCash(amount), payByQris or tapCard`);
+    if (p.changeDue > 0 && !p.changeGiven) return next(`giveChange (${rp(p.changeDue)} is due back)`);
+    if (!p.receiptPrinted) return next("printReceipt");
+    if (!p.bagged) return next("bagItems");
+    return next("closeSale");
 }
 
 const cashier: HatComposer<MartState> = {
@@ -284,8 +298,8 @@ const cooker: HatComposer<MartState> = {
 
 // ---------------------------------------------------------------- quests
 
-/** The sale is closed when the last thing logged is closeSale. */
-const saleClosed = (state: Readonly<MartState>) => state.activityLog.at(-1)?.action === "closeSale";
+/** The sale is closed once closeSale has run (until the next scan starts a new one). */
+const saleClosed = (state: Readonly<MartState>) => state.payment.saleClosed;
 
 const scan: Quest<MartState> = {
     name: "scan",
@@ -295,8 +309,12 @@ const scan: Quest<MartState> = {
     definitionOfDone: [
         "Every item the customer brought or asked for is in the basket, the right number of units, including the coffee and food still to be prepared",
         "Scanned coffee then goes to the barista and scanned food to the cooker (the prepare quest)",
+        "If you have completed all the scan and change to other hat, don't forget to call CF_markAsCompleted('scan')"
     ],
-    // no isDone: only the agent knows what the customer asked for, so it marks this itself
+    // only the agent knows what the customer asked for: it marks this with CF_markQuestAsCompleted (setDone),
+    // and any later scan clears the mark
+    isDone: (state) => state.scanConfirmed,
+    setDone: (state) => ({ ...state, scanConfirmed: true }),
 };
 
 const prepare: Quest<MartState> = {
@@ -324,7 +342,11 @@ const pay: Quest<MartState> = {
         "The receipt was printed and the items bagged",
         "The sale is closed",
     ],
-    isDone: saleClosed,
+    // every definition-of-done line is a flag on state.payment
+    isDone: (state) => {
+        const p = paymentProgress(state);
+        return p.totalShown && p.paid && (p.changeDue <= 0 || p.changeGiven) && p.receiptPrinted && p.bagged && p.saleClosed;
+    },
 };
 
 // ---------------------------------------------------------------- config

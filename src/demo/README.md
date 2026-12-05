@@ -50,12 +50,17 @@ State it keeps:
 
 - **items**: what the mart sells (SKU, name, quantity in stock, price, type);
 - **basket**: what has been scanned for the current customer, one line per SKU with a quantity;
-- **activityLog**: one entry per method call, in the order they happened. An entry is the action's
-  name plus what it was called with (e.g. `{ action: "brewCoffee", sku: "CF-LATTE" }`).
+  each unit of coffee or food also keeps `stepsDone`, the preparation steps done on it so far;
+- **scanConfirmed**: whether the agent has said the basket holds everything the customer wants. It is
+  set when the agent marks the scan quest as completed, and cleared by any later scan;
+- **payment**: how far the payment of the sale in progress has got, as one flag per step
+  (`totalShown`, `paid`, `changeGiven`, `receiptPrinted`, `bagged`, `saleClosed`) plus the amounts
+  (`total`, `paidBy`, `cashReceived`, `change`). The flags stay set after `closeSale`, so the end
+  state shows how the sale was completed.
 
-Every method is `async` and returns `Promise<void>`. Each one checks that it is allowed, appends its
-entry to the activity log, and does nothing else unless the table below says so. A method that is not
-allowed throws, and nothing is logged.
+There is no history: the state holds only where things stand now. Every method is `async` and returns
+`Promise<void>`. Each one checks that it is allowed, updates the state as the table below says, and
+tells the narrator what it did. A method that is not allowed throws, and changes nothing.
 
 Methods take an item by its **name** (case-insensitive), never its SKU, and error messages use names
 too. `listItems()` (and the pure `listItems(state)` / `describeItems(state)`) return what the mart
@@ -65,36 +70,36 @@ sells without SKUs: name, type, price and how many are in stock.
 
 | Method                       | What it does                                                                                     |
 |------------------------------|--------------------------------------------------------------------------------------------------|
-| `scanItem(name, quantity=1)` | Adds the item to the basket, or raises its quantity if it is already there. Logs the scan.        |
+| `scanItem(name, quantity=1)` | Adds the item to the basket, or raises its quantity if it is already there. Starts a new sale after a closed one. Clears `scanConfirmed`. |
 
 ### Preparing a coffee (one cup per call)
 
 | Method              | What it does                                  |
 |---------------------|-----------------------------------------------|
-| `placeCup(name)`    | Logs that a cup was placed under the machine. |
-| `brewCoffee(name)`  | Logs that the coffee was brewed.              |
-| `sealLid(name)`     | Logs that the lid was sealed.                 |
+| `placeCup(name)`    | Records that a cup was placed under the machine. |
+| `brewCoffee(name)`  | Records that the coffee was brewed.              |
+| `sealLid(name)`     | Records that the lid was sealed.                 |
 
 ### Preparing food (one unit per call)
 
 | Method              | What it does                                  |
 |---------------------|-----------------------------------------------|
-| `unwrapFood(name)`  | Logs that the wrapping was taken off.         |
-| `reheatFood(name)`  | Logs that the food was reheated.              |
-| `addCutlery(name)`  | Logs that cutlery was added.                  |
+| `unwrapFood(name)`  | Records that the wrapping was taken off.         |
+| `reheatFood(name)`  | Records that the food was reheated.              |
+| `addCutlery(name)`  | Records that cutlery was added.                  |
 
 ### Payment
 
 | Method                  | What it does                                                                                   |
 |-------------------------|------------------------------------------------------------------------------------------------|
-| `showTotal()`           | Logs the basket's total (each line's price × quantity, added up).                               |
-| `receiveCash(amount)`   | Logs the cash the customer handed over.                                                         |
-| `giveChange()`          | Logs the change given back (cash received − total).                                             |
-| `payByQris()`           | Logs that the customer paid the total by QRIS.                                                  |
-| `tapCard()`             | Logs that the customer paid the total by a card tap.                                            |
-| `printReceipt()`        | Logs that the receipt was printed.                                                              |
-| `bagItems()`            | Logs that the items were bagged.                                                                |
-| `closeSale()`           | Takes each basket line's quantity off the stock, empties the basket, and logs the sale as closed. |
+| `showTotal()`           | Records the basket's total (each line's price × quantity, added up).                               |
+| `receiveCash(amount)`   | Records the cash the customer handed over.                                                         |
+| `giveChange()`          | Records the change given back (cash received − total).                                             |
+| `payByQris()`           | Records that the customer paid the total by QRIS.                                                  |
+| `tapCard()`             | Records that the customer paid the total by a card tap.                                            |
+| `printReceipt()`        | Records that the receipt was printed.                                                              |
+| `bagItems()`            | Records that the items were bagged.                                                                |
+| `closeSale()`           | Takes each basket line's quantity off the stock, empties the basket, and sets `saleClosed`. |
 
 ## Rules
 
@@ -122,30 +127,6 @@ two `placeCup`, two `brewCoffee` and two `sealLid` calls.
 
 Each step throws if the step before it has not happened for the current sale. After `closeSale` the
 next customer starts from an empty basket.
-
-## Example activity log
-
-Water `MN-WATER` (Rp 4,000), chips `SN-CHIPS` (Rp 12,000), latte `CF-LATTE` (Rp 25,000), chicken bento
-`FD-BENTO` (Rp 35,000). The total is Rp 76,000; the customer pays with a Rp 100,000 note.
-
-```
-scanItem    MN-WATER  1
-scanItem    SN-CHIPS  1
-scanItem    CF-LATTE  1
-scanItem    FD-BENTO  1
-placeCup    CF-LATTE
-brewCoffee  CF-LATTE
-sealLid     CF-LATTE
-unwrapFood  FD-BENTO
-reheatFood  FD-BENTO
-addCutlery  FD-BENTO
-showTotal   76000
-receiveCash 100000
-giveChange  24000
-printReceipt
-bagItems
-closeSale
-```
 
 ## How the agent uses it
 

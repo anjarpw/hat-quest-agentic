@@ -12,5 +12,6 @@ export type Quest<S> = {
   requiredQuestNames: string[];             // prerequisite quests
   suggestedHatNames: string[];              // not compulsory
   definitionOfDone: string[];               // read by the LLM
-  isDone?: (state: Readonly<S>) => boolean; // optional, checked by code
+  isDone: (state: Readonly<S>) => boolean;  // whether the state meets the quest: the only source of completion
+  setDone?: (state: Readonly<S>) => S;      // optional: lets the agent mark it with CF_markQuestAsCompleted; without it the quest is checked automatically
 };

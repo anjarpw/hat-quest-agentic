@@ -1,7 +1,7 @@
 // The FamMart cashier demo: one stateful class, see README.md.
-// Every method is async, checks that it is allowed, appends one entry to the activity log, and throws
-// (logging nothing) when it is not allowed. Only `scanItem`, the preparation steps (a unit's status)
-// and `closeSale` change anything else.
+// Every method is async, checks that it is allowed, updates the state, and throws (changing nothing)
+// when it is not allowed. There is no history: the state holds only where things stand now
+// (each unit's steps done, and the payment of the sale in progress).
 // Callers name items by their human name (case-insensitive); the SKU stays an internal key.
 // Each scanned unit is its own basket line with a basket id (B1, B2, ...) and a status.
 
@@ -21,7 +21,7 @@ export interface Item {
 
 /**
  * Where one basket unit stands. Coffee and food start "pending" and become "ready" after their last step;
- * anything else is "ready" as soon as it is scanned. The steps done so far are in the activity log.
+ * anything else is "ready" as soon as it is scanned. The steps done so far are in the line's stepsDone.
  */
 export type BasketStatus = "pending" | "ready";
 
@@ -33,8 +33,11 @@ export interface BasketLine {
     status: BasketStatus;
     /** Free text on where the unit's preparation stands, e.g. "coffee brewed into the cup"; coffee and food only. */
     currentPreparationStep?: string;
+    /** The preparation steps and extras done on this unit, in order; empty for items with nothing to prepare. */
+    stepsDone: Action[];
 }
 
+/** What one successful call did: only told to the narrator, never kept in the state. */
 export type LogEntry =
     | { action: "scanItem"; sku: string; quantity: number; basketIds: string[] }
     | { action: "placeCup" | "brewCoffee" | "addIce" | "sealLid"; sku: string; basketId: string }
@@ -48,17 +51,47 @@ export type LogEntry =
 
 export type Action = LogEntry["action"];
 
+/** How far the payment of the sale in progress has got: one flag per step, plus the amounts. */
+export interface Payment {
+    totalShown: boolean;
+    paid: boolean;
+    /** Whether the change was handed back; stays false when none is due. */
+    changeGiven: boolean;
+    receiptPrinted: boolean;
+    bagged: boolean;
+    /** Set by closeSale, keeping the other flags; the next scan starts a new sale. */
+    saleClosed: boolean;
+    /** The amount due, in rupiah, once the total is shown. */
+    total?: number;
+    paidBy?: "cash" | "qris" | "card";
+    /** The cash received, in rupiah; cash payments only. */
+    cashReceived?: number;
+    /** The change handed back, in rupiah. */
+    change?: number;
+}
+
+const newPayment = (): Payment => ({
+    totalShown: false,
+    paid: false,
+    changeGiven: false,
+    receiptPrinted: false,
+    bagged: false,
+    saleClosed: false,
+});
+
 /** The plain object the mart keeps. */
 export interface MartState {
     items: Item[];
     basket: BasketLine[];
-    activityLog: LogEntry[];
+    payment: Payment;
+    /** Set when the agent marks the scan quest as completed; cleared by the next scan. */
+    scanConfirmed: boolean;
 }
 
 /** JSON Schema of MartState, given to the LLM so it can read the state; keep it in step with the types above. */
 export const martStateSchema = {
     type: "object",
-    description: "The mart: its stock, the basket of the sale in progress, and everything done so far.",
+    description: "The mart: its stock, and the basket and payment of the sale in progress.",
     properties: {
         items: {
             type: "array",
@@ -90,33 +123,33 @@ export const martStateSchema = {
                         type: "string",
                         description: "Where the preparation stands, e.g. \"coffee brewed into the cup\"; coffee and food only. Set by the preparation and extra tools themselves: there is no tool to change it directly.",
                     },
+                    stepsDone: {
+                        type: "array",
+                        items: { type: "string" },
+                        description: "The preparation steps and extras done on this unit, in order; empty for items with nothing to prepare.",
+                    },
                 },
             },
         },
-        activityLog: {
-            type: "array",
-            description: "Every action done so far in this sale, oldest first.",
-            items: {
-                type: "object",
-                properties: {
-                    action: {
-                        enum: [
-                            "scanItem", "placeCup", "brewCoffee", "addSyrup", "addIce", "sealLid",
-                            "unwrapFood", "reheatFood", "addCutlery", "showTotal", "receiveCash", "giveChange",
-                            "payByQris", "tapCard", "printReceipt", "bagItems", "closeSale",
-                        ],
-                    },
-                    sku: { type: "string" },
-                    basketId: { type: "string", description: "The unit a preparation step or extra was done on." },
-                    basketIds: { type: "array", items: { type: "string" }, description: "The units a scanItem added." },
-                    quantity: { type: "number" },
-                    syrupName: { type: "string" },
-                    total: { type: "number", description: "showTotal: the amount due, in rupiah." },
-                    amount: { type: "number", description: "The amount received or paid, in rupiah." },
-                    change: { type: "number", description: "giveChange: the change handed back, in rupiah." },
-                },
-                required: ["action"],
+        payment: {
+            type: "object",
+            description: "How far the payment of the sale in progress has got: one flag per step, plus the amounts.",
+            properties: {
+                totalShown: { type: "boolean", description: "Whether the total has been shown." },
+                paid: { type: "boolean", description: "Whether the total has been paid (cash, QRIS or card)." },
+                changeGiven: { type: "boolean", description: "Whether the change was handed back; stays false when none is due." },
+                receiptPrinted: { type: "boolean", description: "Whether the receipt has been printed." },
+                bagged: { type: "boolean", description: "Whether the items have been bagged." },
+                saleClosed: { type: "boolean", description: "Whether the sale has been closed; the next scan starts a new sale." },
+                total: { type: "number", description: "The amount due, in rupiah; set once the total has been shown." },
+                paidBy: { enum: ["cash", "qris", "card"], description: "How the total was paid; absent until it is." },
+                cashReceived: { type: "number", description: "The cash received, in rupiah; cash payments only." },
+                change: { type: "number", description: "The change handed back, in rupiah." },
             },
+        },
+        scanConfirmed: {
+            type: "boolean",
+            description: "Whether the scan quest was marked as completed (every item the customer brought or asked for is scanned); cleared by any later scan.",
         },
     },
 } as const;
@@ -152,24 +185,9 @@ const preparationStepText = (action: Action, details: { syrupName?: string }): s
 
 // ---- Reading the state (pure, so quests and contexts can use them too) ----
 
-/** Log entries of the current sale: everything after the last `closeSale`. */
-export function currentSale(state: Readonly<MartState>): LogEntry[] {
-    const log = state.activityLog;
-    let i = log.length;
-    while (i > 0 && log[i - 1]!.action !== "closeSale") i--;
-    return log.slice(i);
-}
-
-const find = <T>(entries: LogEntry[], action: Action): T | undefined =>
-    entries.find((e) => e.action === action) as T | undefined;
-
-const did = (entries: LogEntry[], action: Action): boolean => entries.some((e) => e.action === action);
-
 /** The actions done on one basket unit in the current sale, in order. */
 export const stepsDone = (state: Readonly<MartState>, basketId: string): Action[] =>
-    currentSale(state)
-        .filter((e) => "basketId" in e && e.basketId === basketId)
-        .map((e) => e.action);
+    state.basket.find((l) => l.basketId === basketId)?.stepsDone ?? [];
 
 export const itemOf = (state: Readonly<MartState>, sku: string): Item | undefined =>
     state.items.find((i) => i.sku === sku);
@@ -260,18 +278,12 @@ export const pendingPreparation = (state: Readonly<MartState>): string[] =>
 
 /** How far the current sale's payment has got. */
 export function paymentProgress(state: Readonly<MartState>) {
-    const sale = currentSale(state);
-    const total = find<{ total: number }>(sale, "showTotal")?.total;
-    const cash = find<{ amount: number }>(sale, "receiveCash")?.amount;
+    const { total, cashReceived: cash } = state.payment;
     return {
-        totalShown: total !== undefined,
+        ...state.payment,
         total: total ?? 0,
         cash,
-        paid: cash !== undefined || did(sale, "payByQris") || did(sale, "tapCard"),
         changeDue: cash !== undefined && total !== undefined ? cash - total : 0,
-        changeGiven: did(sale, "giveChange"),
-        receiptPrinted: did(sale, "printReceipt"),
-        bagged: did(sale, "bagItems"),
     };
 }
 
@@ -308,13 +320,13 @@ export function narrate(state: Readonly<MartState>, entry: LogEntry): string {
 /** Receives one sentence per successful method call; null keeps the mart quiet. */
 export type Narrator = ((sentence: string) => void) | null;
 
-export const printNarrator: Narrator = (sentence) => console.log(`  🗣  ${sentence}`);
+export const printNarrator: Narrator = (sentence) => console.log(`  🤖  "${sentence}"`);
 
 export class Mart {
     readonly state: MartState;
 
     constructor(items: Item[], private readonly narrator: Narrator = printNarrator) {
-        this.state = { items: items.map((i) => ({ ...i })), basket: [], activityLog: [] };
+        this.state = { items: items.map((i) => ({ ...i })), basket: [], payment: newPayment(), scanConfirmed: false };
     }
 
     /** A deep copy of the state, safe to hand out. */
@@ -322,9 +334,8 @@ export class Mart {
         return structuredClone(this.state);
     }
 
-    /** Records the entry and tells the narrator what happened, in words. */
+    /** Tells the narrator what happened, in words; nothing is kept. */
     private log(entry: LogEntry): void {
-        this.state.activityLog.push(entry);
         this.narrator?.(narrate(this.state, entry));
     }
 
@@ -378,6 +389,7 @@ export class Mart {
         const item = this.itemNamed(itemName);
         const sku = item.sku;
         if (!Number.isInteger(quantity) || quantity < 1) throw new Error(`Quantity must be a whole number of at least 1, got ${quantity}`);
+        if (this.state.payment.saleClosed) this.state.payment = newPayment();
         if (paymentProgress(this.state).totalShown) throw new Error("Payment has started: no more scanning for this sale");
         const inBasket = basketQuantity(this.state, sku);
         if (inBasket + quantity > item.quantity) {
@@ -389,8 +401,9 @@ export class Mart {
         const isPrepared = item.type !== "other";
         const status: BasketStatus = isPrepared ? "pending" : "ready";
         for (const basketId of basketIds) {
-            this.state.basket.push({ basketId, sku, status, ...(isPrepared && { currentPreparationStep: "not started yet" }) });
+            this.state.basket.push({ basketId, sku, status, stepsDone: [], ...(isPrepared && { currentPreparationStep: "not started yet" }) });
         }
+        this.state.scanConfirmed = false; // the basket changed: the scan quest must be marked again
         this.log({ action: "scanItem", sku, quantity, basketIds });
     }
 
@@ -459,6 +472,7 @@ export class Mart {
 
         if (!isExtra && action === steps[steps.length - 1]) line.status = "ready";
         line.currentPreparationStep = preparationStepText(action, details);
+        line.stepsDone.push(action);
         this.log({ action, sku, basketId: line.basketId, ...details } as LogEntry);
     }
 
@@ -477,12 +491,17 @@ export class Mart {
                 });
             throw new Error(`Not ready yet, switch hats to prepare: ${details.join("; ")}`);
         }
-        this.log({ action: "showTotal", total: basketTotal(this.state) });
+        this.state.payment.total = basketTotal(this.state);
+        this.state.payment.totalShown = true;
+        this.log({ action: "showTotal", total: this.state.payment.total });
     }
 
     async receiveCash(amount: number): Promise<void> {
         const p = this.readyToPay();
         if (!Number.isInteger(amount) || amount < p.total) throw new Error(`Cash must be at least the total, Rp ${p.total}; got ${amount}`);
+        this.state.payment.paid = true;
+        this.state.payment.paidBy = "cash";
+        this.state.payment.cashReceived = amount;
         this.log({ action: "receiveCash", amount });
     }
 
@@ -491,15 +510,23 @@ export class Mart {
         if (p.cash === undefined) throw new Error("No cash has been received");
         if (p.changeGiven) throw new Error("Change has already been given");
         if (p.changeDue <= 0) throw new Error("No change is due");
+        this.state.payment.changeGiven = true;
+        this.state.payment.change = p.changeDue;
         this.log({ action: "giveChange", change: p.changeDue });
     }
 
     async payByQris(): Promise<void> {
-        this.log({ action: "payByQris", amount: this.readyToPay().total });
+        const { total } = this.readyToPay();
+        this.state.payment.paid = true;
+        this.state.payment.paidBy = "qris";
+        this.log({ action: "payByQris", amount: total });
     }
 
     async tapCard(): Promise<void> {
-        this.log({ action: "tapCard", amount: this.readyToPay().total });
+        const { total } = this.readyToPay();
+        this.state.payment.paid = true;
+        this.state.payment.paidBy = "card";
+        this.log({ action: "tapCard", amount: total });
     }
 
     async printReceipt(): Promise<void> {
@@ -507,6 +534,7 @@ export class Mart {
         if (!p.paid) throw new Error("The total has not been paid");
         if (p.changeDue > 0 && !p.changeGiven) throw new Error(`Give the change (Rp ${p.changeDue}) first`);
         if (p.receiptPrinted) throw new Error("The receipt has already been printed");
+        this.state.payment.receiptPrinted = true;
         this.log({ action: "printReceipt" });
     }
 
@@ -514,6 +542,7 @@ export class Mart {
         const p = paymentProgress(this.state);
         if (!p.receiptPrinted) throw new Error("Print the receipt first");
         if (p.bagged) throw new Error("The items are already bagged");
+        this.state.payment.bagged = true;
         this.log({ action: "bagItems" });
     }
 
@@ -522,6 +551,7 @@ export class Mart {
         if (!paymentProgress(this.state).bagged) throw new Error("Bag the items first");
         for (const line of this.state.basket) itemOf(this.state, line.sku)!.quantity -= 1;
         this.state.basket = [];
+        this.state.payment.saleClosed = true;
         this.log({ action: "closeSale" });
     }
 
