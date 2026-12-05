@@ -20,7 +20,8 @@ export interface BasketLine {
 
 export type LogEntry =
     | { action: "scanItem"; sku: string; quantity: number }
-    | { action: "placeCup" | "brewCoffee" | "sealLid"; sku: string }
+    | { action: "placeCup" | "brewCoffee" | "addIce" | "sealLid"; sku: string }
+    | { action: "addSyrup"; sku: string; syrupName: string }
     | { action: "unwrapFood" | "reheatFood" | "addCutlery"; sku: string }
     | { action: "showTotal"; total: number }
     | { action: "receiveCash"; amount: number }
@@ -41,6 +42,13 @@ export interface MartState {
 export const PREPARATION: Record<ItemType, readonly Action[]> = {
     coffee: ["placeCup", "brewCoffee", "sealLid"],
     food: ["unwrapFood", "reheatFood", "addCutlery"],
+    other: [],
+};
+
+/** Optional extras, by item type: each at most once per unit, any time after its first preparation step and before its last. */
+export const EXTRAS: Record<ItemType, readonly Action[]> = {
+    coffee: ["addSyrup", "addIce"],
+    food: [],
     other: [],
 };
 
@@ -141,14 +149,22 @@ export class Mart {
 
     async placeCup(sku: string): Promise<void> { this.prepare("coffee", "placeCup", sku); }
     async brewCoffee(sku: string): Promise<void> { this.prepare("coffee", "brewCoffee", sku); }
+    async addSyrup(sku: string, syrupName: string): Promise<void> {
+        if (!syrupName.trim()) throw new Error("addSyrup needs a syrup name");
+        this.prepare("coffee", "addSyrup", sku, { syrupName });
+    }
+    async addIce(sku: string): Promise<void> { this.prepare("coffee", "addIce", sku); }
     async sealLid(sku: string): Promise<void> { this.prepare("coffee", "sealLid", sku); }
 
     async unwrapFood(sku: string): Promise<void> { this.prepare("food", "unwrapFood", sku); }
     async reheatFood(sku: string): Promise<void> { this.prepare("food", "reheatFood", sku); }
     async addCutlery(sku: string): Promise<void> { this.prepare("food", "addCutlery", sku); }
 
-    /** A step is allowed while it has been done fewer times than the step before it (the first: than the basket quantity). */
-    private prepare(type: "coffee" | "food", action: Action, sku: string): void {
+    /**
+     * A step is allowed while it has been done fewer times than the step before it (the first: than the basket quantity).
+     * An extra is allowed while a unit has started (first step) and is not finished (last step), at most once per unit.
+     */
+    private prepare(type: "coffee" | "food", action: Action, sku: string, details: object = {}): void {
         const item = itemOf(this.state, sku);
         if (!item) throw new Error(`Unknown SKU ${sku}`);
         if (item.type !== type) throw new Error(`${action} is for ${type} items; ${sku} is ${item.type}`);
@@ -159,6 +175,16 @@ export class Mart {
         const index = steps.indexOf(action);
         const sale = currentSale(this.state);
         const done = stepCount(sale, action, sku);
+
+        if (EXTRAS[type].includes(action)) {
+            const first = steps[0]!;
+            const last = steps[steps.length - 1]!;
+            const started = stepCount(sale, first, sku);
+            if (started - stepCount(sale, last, sku) <= 0) throw new Error(`${action} ${sku}: needs a unit after ${first} and before ${last}`);
+            if (done >= started) throw new Error(`${action} ${sku}: already done for every unit that went through ${first} (${done})`);
+            this.log({ action, sku, ...details } as LogEntry);
+            return;
+        }
         const previous = steps[index - 1];
         const allowed = previous ? stepCount(sale, previous, sku) : quantity;
         if (done >= allowed) {

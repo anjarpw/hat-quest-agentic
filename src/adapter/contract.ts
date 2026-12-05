@@ -1,6 +1,7 @@
 import type { BaseControlState, ControlState, Memo } from "../models/index.js"
 
 export interface Runner<S> {
+
     /** Adds a listener that receives every change of state of every later run. */
     registerStream(onStreamFn: OnStreamFn<S>): void
 

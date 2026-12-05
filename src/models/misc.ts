@@ -1,7 +1,7 @@
 export type Hat = {
   name: string;                               // hat name, unique
   description: string;                        // shown to the LLM so it knows when to wear it
-  modelName: string;                          // model name identifier
+  llmModelName: string;                          // model name identifier
   getBaselineContext: () => Promise<string>;  // loaded in step 2.3
   toolNames: string[];                        // names of registered tools
 };
