@@ -1,5 +1,6 @@
-// The weather demo config: one hat (the weatherman) with four tools (setRange, then getWeather and getEquipment from weather.ts, and addEquipment)
-// and two quests (collect the weather of every day in the range into the report, then confirm the equipment to bring, which the agent marks with setDone).
+// The weather demo config: two hats and three quests.
+//  - weatherman: setRange and getWeather (quests setTimeline, then gatherWeather)
+//  - logistic: getEquipment, responsible of the equipment (quest prepareEquipment, which the agent marks with setDone)
 
 import { ConfigComposer, type HatComposer } from "../../helper/composer.js";
 import type { Config } from "../../models/index.js";
@@ -31,6 +32,10 @@ const missingDays = (state: Readonly<WeatherReportState>) =>
 const withItems = (list: readonly string[], items: readonly string[]) =>
     [...new Set([...list, ...items.map((item) => item.trim().toLowerCase()).filter(Boolean)])];
 
+/** The days of the range getEquipment has not been called for yet. */
+const missingEquipmentDays = (state: Readonly<WeatherReportState>) =>
+    daysInRange(state.range).filter((day) => !(day in state.equipmentByDay));
+
 // ---------------------------------------------------------------- tools
 
 const setRange: Tool<{ rangeFrom: string; rangeTo: string }, WeatherReportState> = {
@@ -59,6 +64,7 @@ const setRange: Tool<{ rangeFrom: string; rangeTo: string }, WeatherReportState>
                 range,
                 reportByDay: Object.fromEntries(Object.entries(prev.reportByDay).filter(([day]) => inRange.has(day))),
                 equipmentsToBring: [],
+                equipmentByDay: {},
                 equipmentConfirmed: false,
             }),
         };
@@ -112,103 +118,103 @@ const getEquipmentTool: Tool<{ day: string }, WeatherReportState> = {
         const equipment = getEquipment(getWeather(day));
         return {
             status: "success:update",
-            apply: (prev) => ({ equipmentsToBring: withItems(prev.equipmentsToBring, equipment), equipmentConfirmed: false }),
-        };
-    },
-};
-
-const addEquipment: Tool<{ items: string[] }, WeatherReportState> = {
-    name: "addEquipment",
-    description:
-        "Add items of your own to equipmentsToBring, for what getEquipment does not suggest. " +
-        "An item already in the list is not added again (names are compared in lower case, ignoring surrounding spaces).",
-    paramsSchema: {
-        type: "object",
-        properties: {
-            items: {
-                type: "array",
-                items: { type: "string" },
-                description: "The equipment to add, e.g. [\"sunglasses\", \"water-bottle\"]",
-            },
-        },
-        required: ["items"],
-    },
-    invoke: async ({ items }, prevState) => {
-        if (!Array.isArray(items) || items.some((item) => typeof item !== "string")) {
-            return { status: "failed", reason: "items must be a list of item names, e.g. [\"sunglasses\"]" };
-        }
-        const added = withItems([], items).filter((item) => !prevState.equipmentsToBring.includes(item));
-        if (!added.length) return { status: "failed", reason: "Nothing to add: no item given, or all of them are already in equipmentsToBring" };
-        return {
-            status: "success:update",
-            apply: (prev) => ({ equipmentsToBring: withItems(prev.equipmentsToBring, added), equipmentConfirmed: false }),
+            apply: (prev) => ({
+                equipmentsToBring: withItems(prev.equipmentsToBring, equipment),
+                equipmentByDay: { ...prev.equipmentByDay, [day]: equipment },
+                equipmentConfirmed: false,
+            }),
         };
     },
 };
 
 // Each tool has its own params type, hence `any` for the list.
-const weatherTools: Tool<any, WeatherReportState>[] = [setRange, getWeatherTool, getEquipmentTool, addEquipment];
+const weatherTools: Tool<any, WeatherReportState>[] = [setRange, getWeatherTool, getEquipmentTool];
 
-// ---------------------------------------------------------------- hat
+// ---------------------------------------------------------------- hats
 
 const initialState: WeatherReportState = {
     reportByDay: {},
     range: null,
     equipmentsToBring: [],
+    equipmentByDay: {},
     equipmentConfirmed: false,
 };
 
 const weatherman: HatComposer<WeatherReportState> = {
     name: "weatherman",
-    description: "Wear this to set the report's range, collect the weather of each day in it and list the equipment to bring.",
+    description: "Wear this to set the timeline (the range of days) and gather the weather report of each day in it.",
     llmModelName: "qwen",
     getBaselineContext: async (state) => {
         if (!state.range) {
             return [
                 "You are the weatherman.",
-                "The range of days to report is not set yet: call setRange first with the first and last day the user asks for.",
+                "The timeline is not set yet: call setRange first with the first and last day the user asks for.",
             ].join("\n");
         }
         const missing = missingDays(state);
         return [
             "You are the weatherman.",
-            `Collect the weather of every day from ${state.range.rangeFrom} to ${state.range.rangeTo} (both included) into the report, one getWeather call per day. If equipment is asked for, call getEquipment once per day too. Use addEquipment for extra items.`,
+            `The timeline is ${state.range.rangeFrom} to ${state.range.rangeTo} (both included). Gather the weather of every day in it into the report, one getWeather call per day. The equipment is not yours: the logistic takes care of it.`,
             missing.length
                 ? `Days still missing from the report: ${missing.join(", ")}`
-                : "Every day in the range is in the report: complete the 'collect' quest.",
-            state.equipmentConfirmed
-                ? "The equipment list is confirmed."
-                : `Equipment to bring so far: ${state.equipmentsToBring.join(", ") || "none"}. Once getEquipment has been called for every day (and addEquipment for any extras), confirm it with the 'equip' quest.`,
+                : "Every day in the timeline is in the report: complete the 'gatherWeather' quest.",
         ].join("\n");
     },
-    toolNames: weatherTools.map((t) => t.name),
-    recommendedQuestNames: ["collect", "equip"],
+    toolNames: [setRange.name, getWeatherTool.name],
+    recommendedQuestNames: ["setTimeline", "gatherWeather"],
 };
 
-// ---------------------------------------------------------------- quest
+const logistic: HatComposer<WeatherReportState> = {
+    name: "logistic",
+    description: "Wear this to prepare the equipment to bring over the timeline, once its weather is gathered.",
+    llmModelName: "qwen", // shares the weatherman's model
+    getBaselineContext: async (state) => {
+        if (!state.range) return "You are the logistic. The timeline is not set yet: the weatherman has to set it before any equipment can be prepared.";
+        return [
+            "You are the logistic, responsible of the equipment to bring.",
+            `The timeline is ${state.range.rangeFrom} to ${state.range.rangeTo} (both included): call getEquipment once per day. The list only holds what getEquipment returns: never name an item it did not give you.`,
+            state.equipmentConfirmed
+                ? "The equipment list is confirmed."
+                : `Equipment to bring so far: ${state.equipmentsToBring.join(", ") || "none"}. When the list is complete, confirm it with the 'prepareEquipment' quest.`,
+        ].join("\n");
+    },
+    toolNames: [getEquipmentTool.name],
+    recommendedQuestNames: ["prepareEquipment"],
+};
 
-const collect: Quest<WeatherReportState> = {
-    name: "collect",
-    description: "Collect the weather of every day from the range's start to its end",
+// ---------------------------------------------------------------- quests
+
+const setTimeline: Quest<WeatherReportState> = {
+    name: "setTimeline",
+    description: "Set the timeline: the first and last day to report",
     requiredQuestNames: [],
     suggestedHatNames: [], // weatherman, from recommendedQuestNames
-    definitionOfDone: ["The range is set, and every day in it (both ends included) has an entry in reportByDay"],
+    definitionOfDone: ["The range is set, with rangeFrom on or before rangeTo"],
+    isDone: (state) => state.range !== null,
+};
+
+const gatherWeather: Quest<WeatherReportState> = {
+    name: "gatherWeather",
+    description: "Gather the weather report of every day of the timeline",
+    requiredQuestNames: ["setTimeline"],
+    suggestedHatNames: [], // weatherman, from recommendedQuestNames
+    definitionOfDone: ["Every day in the range (both ends included) has an entry in reportByDay"],
     isDone: (state) => state.range !== null && missingDays(state).length === 0,
 };
 
-/** The agent alone knows when the equipment list is complete: it marks that with CF_markQuestAsCompleted (setDone). */
-const equip: Quest<WeatherReportState> = {
-    name: "equip",
-    description: "Make sure the equipment to bring over the range is listed, and confirm the list is complete",
-    requiredQuestNames: ["collect"],
-    suggestedHatNames: [], // weatherman, from recommendedQuestNames
+/** Only the logistic knows when the equipment list is complete: it marks that with CF_markQuestAsCompleted (setDone). */
+const prepareEquipment: Quest<WeatherReportState> = {
+    name: "prepareEquipment",
+    description: "Prepare the equipment to bring over the timeline, and confirm the list is complete",
+    requiredQuestNames: ["gatherWeather"],
+    suggestedHatNames: [], // logistic, from recommendedQuestNames
     definitionOfDone: [
-        "getEquipment has been called for every day in the range, so equipmentsToBring holds what each day's weather needs (addEquipment for any extra item)",
-        "equipmentsToBring is not empty",
-        "The list is confirmed with CF_markQuestAsCompleted('equip'); any later change to the list clears the confirmation",
+        "getEquipment has been called for every day in the range (every day has an entry in equipmentByDay)",
+        "equipmentsToBring holds only what getEquipment gave: the list is only filled by getEquipment",
+        "The list is confirmed with CF_markQuestAsCompleted('prepareEquipment'); any later change to the list clears the confirmation",
     ],
-    // equipmentConfirmed is the mark; it only counts while there is a range and something to bring
-    isDone: (state) => state.equipmentConfirmed && state.range !== null && state.equipmentsToBring.length > 0,
+    // equipmentConfirmed is the mark; it only counts once getEquipment has covered every day of the range
+    isDone: (state) => state.equipmentConfirmed && state.range !== null && missingEquipmentDays(state).length === 0,
     setDone: (state) => ({ ...state, equipmentConfirmed: true }),
 };
 
@@ -226,12 +232,17 @@ const weatherStateSchema = {
         },
         equipmentsToBring: {
             type: "array",
-            description: "The equipment to bring over the whole range, each item once. Filled by getEquipment and addEquipment, emptied by setRange.",
+            description: "The equipment to bring over the whole range, each item once. Only getEquipment fills it (nothing is added by hand); setRange empties it.",
             items: { type: "string" },
+        },
+        equipmentByDay: {
+            type: "object",
+            description: "The equipment getEquipment gave for each day (YYYY-MM-DD). A day is missing until getEquipment is called for it.",
+            additionalProperties: { type: "array", items: { type: "string" } },
         },
         equipmentConfirmed: {
             type: "boolean",
-            description: "Whether the equipment list is confirmed as complete (the 'equip' quest). Any change to equipmentsToBring clears it.",
+            description: "Whether the equipment list is confirmed as complete (the 'prepareEquipment' quest). Any change to equipmentsToBring clears it.",
         },
         range: {
             type: ["object", "null"],
@@ -247,8 +258,10 @@ const weatherStateSchema = {
 const composer = new ConfigComposer<WeatherReportState>()
     .appendTools(weatherTools)
     .addHat(weatherman)
-    .addQuest(collect)
-    .addQuest(equip);
+    .addHat(logistic)
+    .addQuest(setTimeline)
+    .addQuest(gatherWeather)
+    .addQuest(prepareEquipment);
 
 export const weatherConfig: Config<WeatherReportState> = {
     ...composer.build("weatherman", initialState),

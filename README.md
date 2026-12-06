@@ -99,6 +99,31 @@ An expected run:
 3. Changes hat to `cooker`, which prepares the bento
 4. Changes back to `cashier`, which takes payment and closes the sale
 
+## Case study for a second demo: the weather trip
+
+A traveller asks for the weather of every day from 2026-12-01 to 2026-12-07, and for the equipment to
+bring. Two hats share the work, and the hat that owns the equipment may only use what its tool gives.
+
+**Hats**
+
+| Hat | Focus | Tools |
+|---|---|---|
+| `weatherman` (worn first) | The timeline and the weather report | `setRange`, `getWeather` |
+| `logistic` | The equipment to bring | `getEquipment` |
+
+**Quests**
+
+| Quest | Requires | Done when | Checked by |
+|---|---|---|---|
+| `setTimeline` | - | The range (`rangeFrom`, `rangeTo`) is set | `isDone(state)` only |
+| `gatherWeather` | `setTimeline` | Every day in the range has an entry in `reportByDay` | `isDone(state)` only |
+| `prepareEquipment` | `gatherWeather` | The agent confirmed the list, and `getEquipment` was called for every day in the range | The agent marks it (`setDone` sets `equipmentConfirmed`) |
+
+`equipmentsToBring` is filled only by `getEquipment`, so the model cannot invent an item, and
+`equipmentByDay` records the days it was called for. Any change to the list (or a new range) clears
+`equipmentConfirmed`, and the confirmation only counts once every day of the range has an entry in
+`equipmentByDay`. The quest reads only the state; it never looks the answer up itself.
+
 ## How the loop works
 
 ```
@@ -134,8 +159,11 @@ Needs Node.js 20.12 or later and [Ollama](https://ollama.com) running locally.
 npm install
 cp .env.sample .env      # choose the models
 ollama pull lfm3:1.7b    # or whichever models you set in .env
-npm run demo
+npm run demo:cashier     # the mart cashier (`npm run demo` is the same)
+npm run demo:weather     # the weather trip
 ```
+
+The weather demo uses only the `qwen` model, so it reads `DEMO_MODEL_QWEN`, `DEMO_NUM_CTX` and `DEMO_THINK` from `.env`.
 
 ## Project layout
 
@@ -144,7 +172,8 @@ npm run demo
 | `src/models` | Types: `Hat`, `Quest`, `Tool`, `Config`, `ControlState`, `Memo` |
 | `src/helper` | `ConfigComposer`, context generation, control tools |
 | `src/adapter` | The `Runner` contract and the LangGraph adapter |
-| `src/demo` | The FamMart cashier demo ([details](src/demo/README.md)) |
+| `src/demo/cashier` | The FamMart cashier demo ([details](src/demo/README.md)) |
+| `src/demo/weather` | The weather trip demo: weatherman and logistic hats, three quests |
 
 ## Current limitations
 
