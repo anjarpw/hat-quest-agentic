@@ -1,10 +1,10 @@
 // The FamMart demo config: every exposed Mart method becomes a tool, worn by three hats
 // (cashier, barista, cooker) and worked through three quests (scan, prepare, pay). See README.md.
 
-import { ConfigComposer, type HatComposer } from "../helper/composer.js";
-import type { Config } from "../models/index.js";
-import type { Quest } from "../models/misc.js";
-import type { Tool } from "../models/tools.js";
+import { ConfigComposer, type HatComposer } from "../../helper/composer.js";
+import type { Config } from "../../models/index.js";
+import type { Quest } from "../../models/misc.js";
+import type { Tool } from "../../models/tools.js";
 import {
     EXTRAS,
     Mart,
@@ -225,7 +225,7 @@ function cashierNextStep(state: Readonly<MartState>): string {
     if (p.totalShown) return paymentNextStep(p);
     if (!state.basket.length) return "Next: scan the customer's items.";
     const handovers = pendingHandovers(state);
-    if (!handovers.length) return "Every item in the basket is ready: continue to payment, starting with showTotal.";
+    if (!handovers.length) return "Every item in the basket is ready. if you have  continue to payment, starting with showTotal.";
     return ["The basket has something pending: check the item type, you can act as the cooker or the barista.", ...handovers].join("\n");
 }
 
@@ -249,10 +249,10 @@ const cashier: HatComposer<MartState> = {
             "You are the FamMart cashier.",
             ITEM_LIST,
             CUSTOMER_REQUEST,
+            "Scan everything first, including the coffee and food the customer asked for. Ensure all items are scanned exactly as requested. Every scanned item is shown in the basket below:",
             describeBasket(state),
-            "Scan everything first, including the coffee and food the customer asked for: payment starts with showTotal, and no more scanning is allowed after it.",
+            "If you have scanned everything, complete the 'scan' quest.",
             cashierNextStep(state),
-            "Payment order: showTotal, then receiveCash + giveChange (if change is due) or payByQris or tapCard, then printReceipt, bagItems, closeSale.",
         ].join("\n"),
     toolNames: [...names(scanningTools), ...names(paymentTools)],
     recommendedQuestNames: ["scan", "pay"],
