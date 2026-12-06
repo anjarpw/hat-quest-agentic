@@ -10,7 +10,7 @@ import { generateAddMemo, generateChangeHat, generateMarkQuestAsCompleted } from
  * 4. the quests still open: which can be marked as completed now, and which are still blocked
  * 5. the memos addressed to this hat
  */
-export async function generateContextByDefault(controlState: ControlState<any>, schemaObject: object): Promise<string> {
+export async function generateContextByDefault<T>(controlState: ControlState<any>, schemaObject: object): Promise<string> {
     const config = controlState.configRef
     const currentHat = config.hats[controlState.currentHat]
     const sections: string[] = []

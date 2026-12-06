@@ -1,6 +1,7 @@
 // The cashier demo config, built on MartState.
 //  - cashier: only scans the items of the order into the basket (quest scanAll).
-// The preparation tools exist but no hat wears them yet.
+//  - kitchen: investigates each basket line that needs treatment and does its open steps (quest prepareAll, the preparation tools).
+// The cashier reaches the kitchen by CF_changeHat; prepareAll waits for scanAll and is checked from the basket (every coffee and food 'ready').
 
 import { ConfigComposer, type HatComposer } from "../../helper/composer.js";
 import type { Config } from "../../models/index.js";
@@ -271,12 +272,43 @@ const cashier: HatComposer<MartState> = {
             "Scan each requested item exactly once: never scan again an item already in the basket. Several of the same ordinary item (e.g. two chocolate bars) are one scanItem call with quantity 2; coffee and food are one call each, with quantity 1.",
             `In the basket so far:\n  ${scanned}`,
             state.scanAllConfirmed
-                ? "The order is confirmed as fully scanned."
+                ? "The order is confirmed as fully scanned. Your job is done: hand over to the kitchen now by calling CF_changeHat with hatName \"kitchen\" (do not answer in text)."
                 : "When every item of the customer's order is in the basket, complete the 'scanAll' quest. Please don't add duplicated item.",
+                
         ].join("\n");
     },
     toolNames: [scanItem.name],
     recommendedQuestNames: ["scanAll"],
+};
+
+/** The basket lines that still have a step to do, each with the steps left (the 'requested' ones with a false step). */
+const linesNeedingTreatment = (state: Readonly<MartState>) =>
+    state.basket
+        .map((line) => ({ line, steps: Object.entries(line.todoChecklists).filter(([, done]) => !done).map(([step]) => step) }))
+        .filter(({ steps }) => steps.length > 0);
+
+const kitchen: HatComposer<MartState> = {
+    name: "kitchen",
+    description: "Wear this to investigate each basket line that needs treatment (ice, syrup, milk, sugar, cutlery, reheating) and do its open steps.",
+    llmModelName: "qwen",
+    getBaselineContext: async (state) => {
+        const pending = linesNeedingTreatment(state);
+        const treatment = pending.length
+            ? pending
+                .map(({ line, steps }) => {
+                    const options = Object.entries(line.selectedOptions).map(([k, v]) => `${k}=${v}`).join(", ");
+                    return `${line.id}: ${line.sku}${options ? ` (${options})` : ""}\n    steps left: ${steps.join(", ")}`;
+                })
+                .join("\n  ")
+            : "none: every line in the basket is ready, nothing needs treatment.";
+        return [
+            "You are the kitchen. Investigate each basket line that needs treatment: read its steps in todoChecklists (false = still to do), then do each open step with the tool that matches it (addIce, addSyrup, addMilk, addSugar, addUtensil, reheat).",
+            "Use the options of the line (selectedOptions) for the tool params, e.g. the syrup it chose for addSyrup. Do each step once: never repeat a step that is already true. Do not scan items: that is the cashier's.",
+            `Lines needing treatment:\n  ${treatment}`,
+        ].join("\n");
+    },
+    toolNames: [addIce, addSyrup, addMilk, addSugar, addUtensil, reheat].map((tool) => tool.name),
+    recommendedQuestNames: ["prepareAll"],
 };
 
 // ---------------------------------------------------------------- quests
@@ -296,12 +328,30 @@ const scanAll: Quest<MartState> = {
     setDone: (state) => ({ ...state, scanAllConfirmed: true }),
 };
 
+/** Whether the basket line is a coffee or a food (what the kitchen prepares); ordinary items are ready at scan. */
+const isCoffeeOrFood = (state: Readonly<MartState>, line: BasketItem) => {
+    const type = itemOfSku(state, line.sku)?.itemType;
+    return type === "coffee" || type === "food";
+};
+
+/** Checked automatically from the basket: every coffee and food line is 'ready' (the kitchen did all its steps). */
+const prepareAll: Quest<MartState> = {
+    name: "prepareAll",
+    description: "Prepare every coffee and food in the basket until its status is ready",
+    requiredQuestNames: ["scanAll"],
+    suggestedHatNames: [], // kitchen, from recommendedQuestNames
+    definitionOfDone: [
+        "Every coffee and food line in the basket has the status 'ready', that is every step of its todoChecklists is done",
+    ],
+    isDone: (state) => state.basket.length > 0 && state.basket.filter((line) => isCoffeeOrFood(state, line)).every((line) => line.status === "ready"),
+};
+
 const composer = new ConfigComposer<MartState>()
     .appendTools(cashierTools)
     .addHat(cashier)
-    .addQuest(scanAll);
+    .addHat(kitchen)
+    .addQuest(scanAll)
+    .addQuest(prepareAll)
+    .addStateSchema(martStateSchema);
 
-export const cashierConfig: Config<MartState> = {
-    ...composer.build("cashier", generateDefaultMartState()),
-    stateSchema: martStateSchema,
-};
+export const cashierConfig: Config<MartState> = composer.build("cashier", generateDefaultMartState());

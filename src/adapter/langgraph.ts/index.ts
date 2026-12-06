@@ -4,7 +4,7 @@
 //                                     \-> END
 
 import { Annotation, END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
-import { HumanMessage, SystemMessage, ToolMessage, AIMessage, type BaseMessage } from "@langchain/core/messages";
+import { HumanMessage, SystemMessage, ToolMessage, AIMessage, type BaseMessage, type MessageStructure, type MessageToolSet, type MessageType } from "@langchain/core/messages";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import * as z from "zod";
 import type {
@@ -17,8 +17,8 @@ import type {
     Tool,
     ToolResult,
 } from "../../models/index.js";
-import { generateContextByDefault, getExposedTools, getFlowControlToolsWithZodSchema, isQuestCompleted } from "../../helper/contextGenerator.js";
-import type { FlowChangeUpdate, OnStreamFn, Runner, ToolCallEvent } from "../contract.js";
+import { generateContextByDefault as generateDefaultHatBasedContext, getExposedTools, getFlowControlToolsWithZodSchema, isQuestCompleted } from "../../helper/contextGenerator.js";
+import type { FlowChangeUpdate, OnStreamFn, OverridingMessagesForLlmGenerationFn, Runner, ToolCallEvent } from "../contract.js";
 
 /**
  * The graph's state: the ControlState fields (configRef stays on the runner), the chat messages,
@@ -28,7 +28,6 @@ function graphAnnotation<S>() {
     return Annotation.Root({
         ...MessagesAnnotation.spec,
         userQuery: Annotation<string>(), // not "query": a channel cannot share a node's name
-        hatContext: Annotation<string>(),
         state: Annotation<S>(),
         memos: Annotation<Memo[]>(),
         currentHat: Annotation<string>(),
@@ -42,25 +41,37 @@ type GraphUpdate<S> = ReturnType<typeof graphAnnotation<S>>["Update"];
 /** Each round is adjustHat -> llm -> runTool: 3 steps, so this allows about 100 rounds. */
 const RECURSION_LIMIT = 300;
 
-export class LangGraphRunner<S> implements Runner<S> {
+export class LangGraphRunner<S> implements Runner<S, BaseMessage[]> {
     private readonly listeners: OnStreamFn<S>[] = [];
     private readonly controlTools: ControlTool<any>[] = getFlowControlToolsWithZodSchema();
+    private overridingFn: OverridingMessagesForLlmGenerationFn<S, BaseMessage<MessageStructure<MessageToolSet>, MessageType>[]> | null = null
 
     constructor(
         private readonly config: Readonly<Config<S>>,
         private readonly llmModels: Readonly<Record<string, object>>,
     ) { }
+    setOverridingMessagesForLlmGeneration(fn: OverridingMessagesForLlmGenerationFn<S, BaseMessage<MessageStructure<MessageToolSet>, MessageType>[]>): void {
+        this.overridingFn = fn
+    }
+
+    private async getMessagesForLlm(state: ControlState<S>, messages: BaseMessage[]): Promise<BaseMessage[]> {
+        if(this.overridingFn){
+            return this.overridingFn(state, messages)
+        }
+        const hatBasedContext = await this.getHatBasedContext(state)
+        return [new SystemMessage(hatBasedContext), ...messages];
+    }
+
+    async getHatBasedContext(state: ControlState<S>): Promise<string> {
+        const context = await generateDefaultHatBasedContext(state, this.config.stateSchema ?? {});
+        return [context, "## Current state", "```json\n" + JSON.stringify(state.state, null, 2) + "\n```"].join("\n\n");
+    }
 
     registerStream(onStreamFn: OnStreamFn<S>): void {
         this.listeners.push(onStreamFn);
     }
 
-    /** The default context (hat, other hats, quests, memos, state schema), plus the current state for the model to reason on. */
-    async generateContext(state: ControlState<S>): Promise<string> {
-        const context = await generateContextByDefault(state, this.config.stateSchema ?? {});
-        return [context, "## Current state", "```json\n" + JSON.stringify(state.state, null, 2) + "\n```"].join("\n\n");
-    }
-
+    
     async run(query: string): Promise<void> {
         const graph = this.buildGraph();
         const initial: BaseControlState<S> & { userQuery: string; invocationHistory: [] } = {
@@ -96,14 +107,12 @@ export class LangGraphRunner<S> implements Runner<S> {
     buildGraph() {
         return new StateGraph(graphAnnotation<S>())
             .addNode("query", (s) => this.query(s))
-            .addNode("adjustHat", (s) => this.adjustHat(s))
             .addNode("llm", (s) => this.llm(s))
             .addNode("runTool", (s) => this.runTool(s))
             .addEdge(START, "query")
-            .addEdge("query", "adjustHat")
-            .addEdge("adjustHat", "llm")
+            .addEdge("query", "llm")
             .addConditionalEdges("llm", (s) => this.routeAfterLlm(s), ["runTool", END])
-            .addEdge("runTool", "adjustHat")
+            .addEdge("runTool", "llm")
             .compile();
     }
 
@@ -115,11 +124,6 @@ export class LangGraphRunner<S> implements Runner<S> {
         return { messages: [new HumanMessage(s.userQuery)] };
     }
 
-    /** Puts on the current hat: rebuilds the system context (task, hat, quests, memos, state) for the next llm call. */
-    private async adjustHat(s: GraphState<S>): Promise<GraphUpdate<S>> {
-        const context = await this.generateContext(this.controlStateOf(s));
-        return { hatContext: ["## Task", s.userQuery, context].join("\n\n") };
-    }
 
     /** Calls the current hat's model, with the hat's domain tools and the CF_ tools bound. */
     private async llm(s: GraphState<S>): Promise<GraphUpdate<S>> {
@@ -133,7 +137,7 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...getExposedTools(s.currentHat, this.config).map((t) => toolDefinition(t.name, t.description, t.paramsSchema)),
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
-        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...s.messages];
+        const messages: BaseMessage[] = await this.getMessagesForLlm(this.controlStateOf(s), s.messages)
         //console.log("MESSAGES", messages)
         const toolNames = tools.map((t) => t.function.name);
         const reply = recoverTextToolCalls(

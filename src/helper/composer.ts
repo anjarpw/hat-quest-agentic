@@ -17,6 +17,14 @@ export class ConfigComposer<S> {
     private readonly tools = new Map<string, Tool<any, S>>();
     private readonly hats = new Map<string, HatComposer<S>>();
     private readonly quests = new Map<string, Quest<S>>();
+    private stateSchema?: object;
+
+    /** Sets the JSON Schema of the state, whose descriptions explain each field to the LLM; it ends up in `Config.stateSchema`. */
+    addStateSchema(schema: object): this {
+        if (this.stateSchema) throw new Error("The state schema is already set");
+        this.stateSchema = schema;
+        return this;
+    }
 
     appendTools(tools: Tool<any, S>[]): this {
         for (const tool of tools) {
@@ -81,6 +89,7 @@ export class ConfigComposer<S> {
             initialState,
             initialHatName,
             tools: Object.fromEntries(this.tools),
+            ...(this.stateSchema ? { stateSchema: this.stateSchema } : {}),
         };
     }
 }

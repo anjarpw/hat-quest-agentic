@@ -19,26 +19,29 @@ A cashier serving a customer needs to track:
 
 | What to track | In the demo's `MartState` |
 |---|---|
-| Items in the basket | `basket`: one line per scanned unit, with its own id (`B1`, `B2`, ...) |
-| Status of each item | `status`: `pending` or `ready`, plus `currentPreparationStep` for coffee and food |
-| Whether scanning is finished | `scanConfirmed`: set when the agent marks the `scan` quest, cleared by any later scan |
-| Whether payment is done | `payment`: flags `totalShown`, `paid`, `changeGiven`, `receiptPrinted`, `bagged`, `saleClosed`, plus the amounts |
-| What can be sold | `items`: name, stock, price and type |
+| Items in the basket | `basket`: one line per scan, with its own id (`B1`, `B2`, ...), its `sku`, `quantity` and `selectedOptions` |
+| What is left to do for each item | `todoChecklists`: the steps of the line (`iceAdded`, `syrupAdded:<flavor>`, `milkAdded:<variant>`, `sugarAdded:<level>`, `utensilAdded:<cutlery>`, `reheated`), each `true` once done |
+| Status of each item | `status`: `requested` until every step of its checklist is done, then `ready` |
+| Whether scanning is finished | `scanAllConfirmed`: set when the agent marks the `scanAll` quest, cleared by any later scan |
+| What can be sold | `availableItems`: name, `sku`, stock, type (`coffee`, `food` or `ordinary`) and the options it can be ordered with |
 
 For example, a basket half way through preparation:
 
 ```json
 {
   "basket": [
-    { "basketId": "B1", "sku": "MN-WATER", "status": "ready" },
-    { "basketId": "B2", "sku": "CF-LATTE", "status": "pending",
-      "currentPreparationStep": "coffee brewed into the cup" },
-    { "basketId": "B3", "sku": "FD-BENTO", "status": "pending" }
+    { "id": "B1", "sku": "OR-WATER", "quantity": 1, "status": "ready", "todoChecklists": {} },
+    { "id": "B2", "sku": "CF-LATTE", "quantity": 1, "status": "requested",
+      "selectedOptions": { "temperature": "iced", "milk": "oat" },
+      "todoChecklists": { "iceAdded": true, "milkAdded:oat": false } },
+    { "id": "B3", "sku": "FD-BENTO-CHICKEN", "quantity": 1, "status": "requested",
+      "selectedOptions": { "cutlery": "chopsticks" },
+      "todoChecklists": { "utensilAdded:chopsticks": false } }
   ]
 }
 ```
 
-No call history is needed to see what is left: seal the latte's lid, prepare the bento, then take payment.
+No call history is needed to see what is left: add the oat milk to the latte and the chopsticks to the bento.
 
 State changes only through tools. A tool returns a result (`failed`, `success:patch`,
 `success:update` or `success:replace`) that is then applied to the state.
@@ -73,31 +76,30 @@ addressed to particular hats.
 
 ## Case study for hat and quest: the same mart
 
-The customer brings a bottle of mineral water and a bag of potato chips, asks for a caffe latte and a
-chicken bento, and pays with a Rp 100,000 note.
+The customer orders an iced caffe latte with oat milk and vanilla syrup, a hot americano with less
+sugar, a chicken bento with chopsticks, a mineral water and two chocolate bars.
 
 **Hats**
 
 | Hat | Focus | Tools |
 |---|---|---|
-| `cashier` (worn first) | Scanning and payment | `scanItem`, `showTotal`, `receiveCash`, `giveChange`, `payByQris`, `tapCard`, `printReceipt`, `bagItems`, `closeSale` |
-| `barista` | Coffee | `checkItemInBasket`, `placeCup`, `brewCoffee`, `addSyrup`, `addIce`, `sealLid` |
-| `cooker` | Food | `checkItemInBasket`, `unwrapFood`, `reheatFood`, `addCutlery` |
+| `cashier` (worn first) | Scan the order into the basket, nothing else | `scanItem` |
+| `kitchen` | Treat each coffee and food line that is not ready | `addIce`, `addSyrup`, `addMilk`, `addSugar`, `addUtensil`, `reheat` |
 
 **Quests**
 
 | Quest | Requires | Done when | Checked by |
 |---|---|---|---|
-| `scan` | - | Everything the customer brought or asked for is in the basket | The agent marks it (`setDone` sets `scanConfirmed`): only it knows the request |
-| `prepare` | `scan` | Every coffee and food unit is ready | `isDone(state)` only |
-| `pay` | `scan`, `prepare` | Paid, receipt printed, items bagged, sale closed | `isDone(state)` only |
+| `scanAll` | - | Every item the customer asked for is in the basket, ready or not | The agent marks it (`setDone` sets `scanAllConfirmed`): only it knows the order |
+| `prepareAll` | `scanAll` | The basket is not empty and every coffee and food line is `ready` | `isDone(state)` only |
 
 An expected run:
 
-1. `cashier` scans the four items and marks `scan` as completed
-2. Changes hat to `barista`, which prepares the latte
-3. Changes hat to `cooker`, which prepares the bento
-4. Changes back to `cashier`, which takes payment and closes the sale
+1. `cashier` scans the five order lines (`B1`..`B5`) with their options and marks `scanAll` as completed
+2. Changes hat to `kitchen`, which does the steps of the latte, the americano and the bento
+3. `prepareAll` becomes done by itself as the last step lands, and the run ends
+
+More in the [demo's own page](src/demo/README.md).
 
 ## Case study for a second demo: the weather trip
 
@@ -142,6 +144,7 @@ const config = new ConfigComposer<MyState>()
   .appendTools(tools)     // Tool<Params, MyState>[]
   .addHat(hat)
   .addQuest(quest)
+  .addStateSchema(schema) // JSON Schema of MyState
   .build("initialHatName", initialState);
 
 const runner = new LangGraphRunner(config, { "my-model": chatModel }); // keyed by the hats' llmModelName
@@ -149,7 +152,8 @@ runner.registerStream((change) => console.log(change));
 await runner.run("what the user asks for");
 ```
 
-Set `stateSchema` (a JSON Schema of your state) on the config so the LLM understands each field.
+`addStateSchema` takes a JSON Schema of your state (it ends up in `Config.stateSchema`). Put a
+`description` on each field so the LLM understands it: the schema is the first thing in its context.
 
 ## Running the demo
 
@@ -163,7 +167,8 @@ npm run demo:cashier     # the mart cashier (`npm run demo` is the same)
 npm run demo:weather     # the weather trip
 ```
 
-The weather demo uses only the `qwen` model, so it reads `DEMO_MODEL_QWEN`, `DEMO_NUM_CTX` and `DEMO_THINK` from `.env`.
+Both demos use only the `qwen` model name, so they read `DEMO_MODEL_QWEN`, `DEMO_NUM_CTX` and `DEMO_THINK` from `.env`.
+The model must be able to call tools; `granite4.1:3b` is known to work for the cashier demo (see [the demo page](src/demo/README.md#settings-and-models)).
 
 ## Project layout
 
@@ -172,7 +177,7 @@ The weather demo uses only the `qwen` model, so it reads `DEMO_MODEL_QWEN`, `DEM
 | `src/models` | Types: `Hat`, `Quest`, `Tool`, `Config`, `ControlState`, `Memo` |
 | `src/helper` | `ConfigComposer`, context generation, control tools |
 | `src/adapter` | The `Runner` contract and the LangGraph adapter |
-| `src/demo/cashier` | The FamMart cashier demo ([details](src/demo/README.md)) |
+| `src/demo/cashier` | The mart cashier demo: cashier and kitchen hats, two quests ([details](src/demo/README.md)) |
 | `src/demo/weather` | The weather trip demo: weatherman and logistic hats, three quests |
 
 ## Current limitations

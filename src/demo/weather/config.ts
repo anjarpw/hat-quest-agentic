@@ -261,9 +261,7 @@ const composer = new ConfigComposer<WeatherReportState>()
     .addHat(logistic)
     .addQuest(setTimeline)
     .addQuest(gatherWeather)
-    .addQuest(prepareEquipment);
+    .addQuest(prepareEquipment)
+    .addStateSchema(weatherStateSchema);
 
-export const weatherConfig: Config<WeatherReportState> = {
-    ...composer.build("weatherman", initialState),
-    stateSchema: weatherStateSchema,
-};
+export const weatherConfig: Config<WeatherReportState> = composer.build("weatherman", initialState);

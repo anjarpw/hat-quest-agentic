@@ -1,11 +1,17 @@
 import type { BaseControlState, ControlState, Memo } from "../models/index.js"
 
-export interface Runner<S> {
+export type OverridingMessagesForLlmGenerationFn<S,TContextTypes> =  (state: ControlState<S>, cumulativeContext: TContextTypes) =>  Promise<TContextTypes>
+export interface Runner<S, TContextTypes> {
 
     /** Adds a listener that receives every change of state of every later run. */
     registerStream(onStreamFn: OnStreamFn<S>): void
 
-    generateContext(state: ControlState<S>): Promise<string>
+
+    getHatBasedContext(state: ControlState<S>): Promise<string>
+
+
+    setOverridingMessagesForLlmGeneration(fn: OverridingMessagesForLlmGenerationFn<S,TContextTypes>): void
+
 
     /** Runs the agent for the query; changes go to the registered listeners. Settles when the run ends. */
     run(query: string): Promise<void>
