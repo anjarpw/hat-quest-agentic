@@ -49,7 +49,7 @@ export class LangGraphRunner<S> implements Runner<S> {
     constructor(
         private readonly config: Readonly<Config<S>>,
         private readonly llmModels: Readonly<Record<string, object>>,
-    ) {}
+    ) { }
 
     registerStream(onStreamFn: OnStreamFn<S>): void {
         this.listeners.push(onStreamFn);
@@ -111,6 +111,7 @@ export class LangGraphRunner<S> implements Runner<S> {
 
     /** Takes the user's query in as the first message. */
     private async query(s: GraphState<S>): Promise<GraphUpdate<S>> {
+
         return { messages: [new HumanMessage(s.userQuery)] };
     }
 
@@ -132,7 +133,8 @@ export class LangGraphRunner<S> implements Runner<S> {
             ...getExposedTools(s.currentHat, this.config).map((t) => toolDefinition(t.name, t.description, t.paramsSchema)),
             ...this.controlTools.map((t) => toolDefinition(t.name, t.description, z.toJSONSchema(t.paramsSchema as z.ZodType))),
         ];
-        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...recentExchange(s.messages)];
+        const messages: BaseMessage[] = [new SystemMessage(s.hatContext), ...s.messages];
+        //console.log("MESSAGES", messages)
         const toolNames = tools.map((t) => t.function.name);
         const reply = recoverTextToolCalls(
             await invokeCorrectingUnknownTools(model.bindTools(tools), messages, toolNames),
@@ -145,8 +147,8 @@ export class LangGraphRunner<S> implements Runner<S> {
             const usage = reply.usage_metadata;
             throw new Error(
                 `Model "${hat.llmModelName}" (hat "${hat.name}") hit its token limit before making a tool call` +
-                    (usage ? ` (${usage.input_tokens} in + ${usage.output_tokens} out = ${usage.total_tokens})` : "") +
-                    ". Give it a larger context window or turn its thinking off.",
+                (usage ? ` (${usage.input_tokens} in + ${usage.output_tokens} out = ${usage.total_tokens})` : "") +
+                ". Give it a larger context window or turn its thinking off.",
             );
         }
         return { messages: [reply] };
@@ -401,7 +403,7 @@ async function invokeCorrectingUnknownTools(
                 ...messages,
                 new HumanMessage(
                     `There is no tool "${unknown}". Call only these tools: ${toolNames.join(", ")}. ` +
-                        "The state changes only through them: pick the one whose description does what you need.",
+                    "The state changes only through them: pick the one whose description does what you need.",
                 ),
             ];
         }

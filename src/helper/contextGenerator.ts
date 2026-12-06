@@ -4,16 +4,25 @@ import { generateAddMemo, generateChangeHat, generateMarkQuestAsCompleted } from
 
 /**
  * Builds the context given to the LLM before each step:
- * 1. the hat it is wearing (and its baseline context)
- * 2. the other hats it can switch to
- * 3. the quests still open: which can be marked as completed now, and which are still blocked
- * 4. the memos addressed to this hat
- * 5. the schema of the state (a JSON Schema; left out when empty), so the state shown to the LLM can be read
+ * 1. the schema of the state (a JSON Schema; left out when empty), first so the state shown to the LLM can be read
+ * 2. the hat it is wearing (and its baseline context)
+ * 3. the other hats it can switch to
+ * 4. the quests still open: which can be marked as completed now, and which are still blocked
+ * 5. the memos addressed to this hat
  */
 export async function generateContextByDefault(controlState: ControlState<any>, schemaObject: object): Promise<string> {
     const config = controlState.configRef
     const currentHat = config.hats[controlState.currentHat]
     const sections: string[] = []
+
+    // explain the shape of the state first, so everything below (hat context, quests, memos) can be read against it
+    if (Object.keys(schemaObject).length > 0) {
+        sections.push([
+            "## State schema",
+            "The JSON Schema of the state: what each field means and which values it takes. Read the state with it; only tools change the state.",
+            "```json\n" + JSON.stringify(schemaObject, null, 2) + "\n```",
+        ].join("\n"))
+    }
 
     // explain about the current hat
     if (currentHat) {
@@ -69,15 +78,6 @@ export async function generateContextByDefault(controlState: ControlState<any>, 
         sections.push([
             "## Memos (add with CF_addMemo)",
             ...memos.map(m => `- ${m.tags.length > 0 ? `[${m.tags.join(", ")}] ` : ""}${m.message}`),
-        ].join("\n"))
-    }
-
-    // explain the shape of the state
-    if (Object.keys(schemaObject).length > 0) {
-        sections.push([
-            "## State schema",
-            "The JSON Schema of the state: what each field means and which values it takes. Read the state with it; only tools change the state.",
-            "```json\n" + JSON.stringify(schemaObject, null, 2) + "\n```",
         ].join("\n"))
     }
 
