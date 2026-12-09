@@ -1,7 +1,7 @@
 import type { BaseControlState, ControlState, Memo } from "../models/index.js"
 
-export type OverridingMessagesForLlmGenerationFn<S,TContextTypes> =  (state: ControlState<S>, cumulativeContext: TContextTypes) =>  Promise<TContextTypes>
-export interface Runner<S, TContextTypes> {
+export type OverridingMessagesForLlmGenerationFn<S,TContextTypes extends any[]> =  (state: ControlState<S>, cumulativeContext: Readonly<TContextTypes>) =>  Promise<TContextTypes>
+export interface Runner<S, TContextTypes extends any[]> {
 
     /** Adds a listener that receives every change of state of every later run. */
     registerStream(onStreamFn: OnStreamFn<S>): void

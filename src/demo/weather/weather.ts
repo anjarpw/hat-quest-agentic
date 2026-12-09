@@ -2,7 +2,6 @@ export type WeatherReportState = {
     reportByDay: Record<string, string>
     /** The days to report, both included, in YYYY-MM-DD; null until it is set. */
     range: { rangeFrom: string; rangeTo: string } | null
-    equipmentsToBring: string[]
     /** The equipment getEquipment gave for each day (YYYY-MM-DD), i.e. which days it has been called for. */
     equipmentByDay: Record<string, string[]>
     /** Whether the agent has confirmed equipmentsToBring is complete; any change to the list clears it. */

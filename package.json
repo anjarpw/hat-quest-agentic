@@ -18,9 +18,7 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit",
-    "demo": "npm run demo:cashier",
-    "demo:weather": "tsx src/demo/weather/index.ts",
-    "demo:cashier": "tsx src/demo/cashier/index.ts",
+    "demo": "tsx src/demo/index.ts",
     "test": "node --import tsx --test src/**/*.test.ts",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },

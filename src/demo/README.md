@@ -4,8 +4,13 @@ A small, made-up store for showing how the agent wears a hat, works through ques
 Nothing here talks to a real system.
 
 ```sh
-npm run demo:cashier
+npm run demo:cashier                      # LangGraph runner, or whatever DEMO_RUNNER says
+npm run demo:cashier -- agentic-loop      # the framework-free loop
 ```
+
+To pick a demo, a runner and the settings from a prompt, run `npm run demo` (`npm run demo -- weather` skips the first question, `npm run demo -- weather agentic-loop` the first two).
+
+Both demos run on either runner: `langgraph` (`LangGraphRunner`) or `agentic-loop` (`AgenticLoopRunner`, a plain call-the-model / run-the-tools loop). Each demo's `index.ts` exports a function that takes the runner type (`runCashierDemo`, `runWeatherDemo`). The `agentic-loop` runner does not recover tool calls a model writes as plain text, nor retry after an unknown tool name, so small models may behave differently there.
 
 ## The story
 
@@ -124,6 +129,7 @@ Settings come from `.env` (see `.env.sample`) or the shell:
 
 | Variable | Meaning | Default |
 |---|---|---|
+| `DEMO_RUNNER` | `langgraph` or `agentic-loop`; the runner argument or the wizard overrides it | `langgraph` |
 | `DEMO_MODEL_QWEN` | The Ollama model that serves the config's `qwen` model name | `lfm3:1.7b` |
 | `DEMO_NUM_CTX` | Context window in tokens, shared by prompt and reply | `16384` |
 | `DEMO_THINK` | `1` lets thinking models think before answering | off |

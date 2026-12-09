@@ -82,7 +82,10 @@ export function generateMarkQuestAsCompleted(paramsSchema: object): ControlTool<
                     ...prevState,
                     memos: [...prevState.memos, {
                         tags: ["system"],
-                        message: `Failed to mark the quest: ${params.questName} to complete, the state still does not meet it`
+                        message: `Failed to mark the quest: ${params.questName} to complete, the state still does not meet it. Re-read its definition of done and do the missing work first` +
+                            (quest.suggestedHatNames.length && !quest.suggestedHatNames.includes(prevState.currentHat)
+                                ? `; it is meant for the ${quest.suggestedHatNames.join(", ")} hat: switch with CF_changeHat.`
+                                : ".")
                     }]
                 }
             }

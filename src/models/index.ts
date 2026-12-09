@@ -25,6 +25,9 @@ export type BaseControlState<S> = {
 }
 
 export type ControlState<S> = BaseControlState<S> & {
+    /** What the user asked for: the run's first message. */
+    userQuery: string
+    /** The hat of the last llm call; undefined until the first call. Differs from currentHat once a tool changed the hat. */
     invocationHistory: Readonly<PostCheckParams<any, S>>[]
     configRef: Readonly<Config<S>>
 }
