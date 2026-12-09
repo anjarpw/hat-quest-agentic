@@ -4,10 +4,9 @@ import type { Tool } from "../models/tools.js";
 
 /**
  * A hat plus what the composer needs to wire it in:
- * - recommendedQuestNames: quests this hat suits; the hat is added to their `suggestedHatNames`
+ * - recommendedQuestNames: quests this hat suits; the hat is added to their `suggestedhats`
  *
- * The config stays model- and framework-agnostic: a hat only names its model (`llmModelName`);
- * the runner (e.g. an adapter) decides how to build it.
+ * The config stays model- and framework-agnostic: the runner decides which model serves which hat.
  */
 export type HatComposer<S = any> = Hat<S> & {
     recommendedQuestNames?: string[];
@@ -46,9 +45,9 @@ export class ConfigComposer<S> {
         return this;
     }
 
-    /** Validates everything added so far and returns the config; initialHatName is the hat worn first. */
-    build(initialHatName: string, initialState: S): Config<S> {
-        if (!this.hats.has(initialHatName)) throw new Error(`Unknown initial hat: "${initialHatName}"`);
+    /** Validates everything added so far and returns the config; initialhat is the hat worn first. */
+    build(initialhat: string, initialState: S): Config<S> {
+        if (!this.hats.has(initialhat)) throw new Error(`Unknown initial hat: "${initialhat}"`);
 
         // hats: check their tools exist, strip composer-only fields
         const hats: Record<string, Hat<S>> = {};
@@ -62,13 +61,13 @@ export class ConfigComposer<S> {
         // quests: copy, then merge in the hats' recommendations
         const quests = new Map<string, Quest<S>>();
         for (const quest of this.quests.values()) {
-            quests.set(quest.name, { ...quest, suggestedHatNames: [...quest.suggestedHatNames] });
+            quests.set(quest.name, { ...quest, suggestedhats: [...quest.suggestedhats] });
         }
         for (const hat of this.hats.values()) {
             for (const questName of hat.recommendedQuestNames ?? []) {
                 const quest = quests.get(questName);
                 if (!quest) throw new Error(`Hat "${hat.name}" recommends unknown quest "${questName}"`);
-                if (!quest.suggestedHatNames.includes(hat.name)) quest.suggestedHatNames.push(hat.name);
+                if (!quest.suggestedhats.includes(hat.name)) quest.suggestedhats.push(hat.name);
             }
         }
 
@@ -77,8 +76,8 @@ export class ConfigComposer<S> {
             for (const required of quest.requiredQuestNames) {
                 if (!quests.has(required)) throw new Error(`Quest "${quest.name}" requires unknown quest "${required}"`);
             }
-            for (const hatName of quest.suggestedHatNames) {
-                if (!this.hats.has(hatName)) throw new Error(`Quest "${quest.name}" suggests unknown hat "${hatName}"`);
+            for (const hat of quest.suggestedhats) {
+                if (!this.hats.has(hat)) throw new Error(`Quest "${quest.name}" suggests unknown hat "${hat}"`);
             }
         }
         assertNoQuestCycle(quests);
@@ -87,7 +86,7 @@ export class ConfigComposer<S> {
             hats,
             quests: Object.fromEntries(quests),
             initialState,
-            initialHatName,
+            initialhat,
             tools: Object.fromEntries(this.tools),
             ...(this.stateSchema ? { stateSchema: this.stateSchema } : {}),
         };
@@ -149,7 +148,6 @@ const tools: Tool<any, SampleState>[] = [
 const hat1Composer: HatComposer = {
     name: "writer",
     description: "Wear this to write or rewrite the draft",
-    llmModelName: "llama3.1",
     getBaselineContext: async () => "You are a concise technical writer.",
     toolNames: ["writeDraft"],
     recommendedQuestNames: ["write"],
@@ -158,7 +156,6 @@ const hat1Composer: HatComposer = {
 const hat2Composer: HatComposer = {
     name: "reviewer",
     description: "Wear this to critique the draft and approve it when it is good enough",
-    llmModelName: "qwen2.5",
     getBaselineContext: async () =>
         [
             "You are a strict reviewer.",
@@ -172,7 +169,6 @@ const hat2Composer: HatComposer = {
 const hat3Composer: HatComposer = {
     name: "editor",
     description: "Wear this to fix the draft according to the review notes",
-    llmModelName: "llama3.1", // shares the writer's model
     getBaselineContext: async () => "You apply review notes to the draft without changing its intent.",
     toolNames: ["writeDraft"],
 };
@@ -181,7 +177,7 @@ const quest1: Quest<SampleState> = {
     name: "write",
     description: "Write a first draft",
     requiredQuestNames: [],
-    suggestedHatNames: [],
+    suggestedhats: [],
     definitionOfDone: ["A draft exists"],
     isDone: (state) => state.draft.length > 0,
 };
@@ -190,7 +186,7 @@ const quest2: Quest<SampleState> = {
     name: "review",
     description: "Review the draft until it is approved",
     requiredQuestNames: ["write"],
-    suggestedHatNames: ["editor"], // "reviewer" is merged in from hat2Composer.recommendedQuestNames
+    suggestedhats: ["editor"], // "reviewer" is merged in from hat2Composer.recommendedQuestNames
     definitionOfDone: ["The draft is approved"],
     isDone: (state) => state.approved,
 };

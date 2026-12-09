@@ -1,34 +1,42 @@
 // create control flow tool
 
-import type { Config, Memo, ControlState, ControlTool } from "../models/index.js"
+import type { Config, Memo, ControlState, ControlTool, AgenticMessage } from "../models/index.js"
 
 
 const CONTROL_FLOW = "CF_"
 
-type ChangeHatParams = {hatName: string}
-export function generateChangeHat(paramsSchema: object): ControlTool<ChangeHatParams> {
+/** The role a memo has in the historical messages: it is kept there, but never sent to the LLM as a message of its own. */
+export const MEMO_ROLE = "memo"
+
+
+
+/** The memos left so far, in the order they were left. */
+export function memosOf(controlState: Readonly<ControlState<any>>): Memo[] {
+    return controlState.historicalMessages.filter(m => m.role === MEMO_ROLE).map(m => m.content as Memo)
+}
+
+/** What a CF_ tool leaves when it refuses: a memo tagged "system", which the runner turns into the tool's reply. */
+function refuse(prevState: Readonly<ControlState<any>>, message: string): ControlState<any> {
+    return {
+        ...prevState,
+        memos: [...prevState.memos, { tags: ["system"], message }]
+    }
+}
+
+type ChangeHatParams = {hat: string}
+export function generateChangeHat(paramsSchema: object, config: Config<any>): ControlTool<ChangeHatParams> {
     return {
         name: CONTROL_FLOW + "changeHat",
         description:
             "Switch to another hat. Use it when the next step needs a role, tools or model that the current hat lacks. hatName must be one of the configured hat names.",
         paramsSchema: paramsSchema,
         invoke: async function (params: ChangeHatParams, prevState: Readonly<ControlState<any>>): Promise<ControlState<any>> {
-            const hasHatName = Object.hasOwn(prevState.configRef.hats, params.hatName)
-            if (!hasHatName) {
-                return prevState
+            if (!Object.hasOwn(config.hats, params.hat)) {
+                return refuse(prevState, `Failed to change hat to ${params.hat}, it's unknown. Known hats: ${Object.keys(config.hats).join(", ")}.`)
             }
-            if (!hasHatName) {
-                return {
-                    ...prevState,
-                    memos: [...prevState.memos, {
-                        tags: ["system"],
-                        message: `Failed to change hat to ${params.hatName}, it's unknown.`
-                    }]
-                }
-            }            
             return {
                 ...prevState,
-                currentHat: params.hatName
+                currenthat: params.hat
             }
         }
     }
@@ -50,47 +58,29 @@ export function generateAddMemo(paramsSchema: object): ControlTool<Memo> {
 }
 type MarkQuestAsCompletedParams = {questName: string}
 
-export function generateMarkQuestAsCompleted(paramsSchema: object): ControlTool<MarkQuestAsCompletedParams> {
+export function generateMarkQuestAsCompleted(paramsSchema: object, config: Config<any>): ControlTool<MarkQuestAsCompletedParams> {
     return {
         name: CONTROL_FLOW + "markQuestAsCompleted",
         description:
             "Mark a quest as completed once every item of its definition of done is met. questName must be one of the configured quest names.",
         paramsSchema: paramsSchema,
         invoke: async function (params: MarkQuestAsCompletedParams, prevState: Readonly<ControlState<any>>): Promise<ControlState<any>> {
-            const quest = prevState.configRef.quests[params.questName]            
+            const quest = Object.hasOwn(config.quests, params.questName) ? config.quests[params.questName] : undefined
             if (!quest) {
-                return {
-                    ...prevState,
-                    memos: [...prevState.memos, {
-                        tags: ["system"],
-                        message: `Failed to mark the quest: ${params.questName} to complete, it's unknown. Known quests: ${Object.keys(prevState.configRef.quests).join(", ")}.`
-                    }]
-                }
+                return refuse(prevState, `Failed to mark the quest: ${params.questName} to complete, it's unknown. Known quests: ${Object.keys(config.quests).join(", ")}.`)
             }
             if (!quest.setDone) {
-                return {
-                    ...prevState,
-                    memos: [...prevState.memos, {
-                        tags: ["system"],
-                        message: `Failed to mark the quest: ${params.questName} to complete, it is checked automatically from the state: work on its definition of done instead`
-                    }]
-                }
+                return refuse(prevState, `Failed to mark the quest: ${params.questName} to complete, it is checked automatically from the state: work on its definition of done instead`)
             }
             const state = quest.setDone(prevState.state)
             if (!quest.isDone(state)) {
-                return {
-                    ...prevState,
-                    memos: [...prevState.memos, {
-                        tags: ["system"],
-                        message: `Failed to mark the quest: ${params.questName} to complete, the state still does not meet it. Re-read its definition of done and do the missing work first` +
-                            (quest.suggestedHatNames.length && !quest.suggestedHatNames.includes(prevState.currentHat)
-                                ? `; it is meant for the ${quest.suggestedHatNames.join(", ")} hat: switch with CF_changeHat.`
-                                : ".")
-                    }]
-                }
+                return refuse(prevState,
+                    `Failed to mark the quest: ${params.questName} to complete, the state still does not meet it. Re-read its definition of done and do the missing work first` +
+                    (quest.suggestedhats.length && !quest.suggestedhats.includes(prevState.currenthat)
+                        ? `; it is meant for the ${quest.suggestedhats.join(", ")} hat: switch with CF_changeHat.`
+                        : "."))
             }
             return { ...prevState, state }
         }
     }
 }
-

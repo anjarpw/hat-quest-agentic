@@ -1,12 +1,12 @@
 // Runs one demo without any question, e.g. for scripts.
 //
-//   tsx src/demo/run.ts <cashier|weather> [langgraph|agentic-loop]
+//   tsx src/demo/run.ts <cashier|weather> [agentic-loop]
 //
-// The runner defaults to DEMO_RUNNER, else langgraph. Settings come from .env / DEMO_* as in the wizard.
+// The runner defaults to DEMO_RUNNER, else agentic-loop. Settings come from .env / DEMO_* as in the wizard.
 
 import { existsSync } from "node:fs";
 import { demos } from "./catalog.js";
-import { resolveRunnerType, runnerTypes } from "./runners.js";
+import { resolveRunnerType, runnerTypes } from "./createRunners.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 

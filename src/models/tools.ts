@@ -15,13 +15,13 @@ export type PreCheckParams<P, S> = {
   toolName: string
   params: Readonly<P>;
   state: Readonly<S>;
-  hatName: string;
+  hat: string;
 };
 
 export type PostCheckParams<P, S> = {
   toolName: string
   params: Readonly<P>;             // same as in the pre-check
-  hatName: string;                 // the hat the tool was called under
+  hat: string;                 // the hat the tool was called under
   stateBefore: Readonly<S>;        // just before this result is merged
   stateAfter: Readonly<S>;         // just after, computed by the core
   result: Readonly<ToolResult<S>>; // status, and the reason if it failed

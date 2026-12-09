@@ -1,21 +1,10 @@
-// Framework-free adapter: runs a Config as a plain agentic loop, with no LangChain or LangGraph.
-//
-//   query -> [ adjust hat context -> llm -> run its tool calls ] -> ... until the llm makes no tool call
-//
-// Whatever serves a hat's model only has to implement LoopModel.
+// The framework-free runner: call the LLM, run the tool calls it asks for, repeat until it stops calling tools.
 
 import * as z from "zod";
-import type { BaseControlState, ControlState, ControlTool, Config, Memo } from "../../models/index.js";
-import {
-    generateContextByDefault as generateDefaultHatBasedContext,
-    getExposedTools,
-    getFlowControlToolsWithZodSchema,
-    isQuestCompleted,
-} from "../../helper/contextGenerator.js";
+import type { AgenticMessage, Memo } from "../../models/index.js";
+import { BaseRunner, type FlowChangeUpdate, type RunnerConfig, type ToolCallEvent } from "../contract.js";
+import { getExposedTools, getFlowControlToolsWithZodSchema, isQuestCompleted } from "../../helper/contextGenerator.js";
 import { diffControlState, runControlTool, runDomainTool } from "../../helper/runnerSupport.js";
-import type { FlowChangeUpdate, OnStreamFn, OverridingMessagesForLlmGenerationFn, Runner, ToolCallEvent } from "../contract.js";
-
-// ---------------------------------------------------------------- what a model has to speak
 
 export type LoopToolCall = { id: string; name: string; args: Record<string, unknown> };
 
@@ -40,174 +29,188 @@ export interface LoopModel {
     complete(messages: LoopMessage[], tools: LoopToolDefinition[]): Promise<LoopReply>;
 }
 
-// ---------------------------------------------------------------- the runner
 
-export type AgenticLoopOptions = {
-    /** Rounds of llm + tool calls before the run is given up as stuck. Default 100. */
+export type PropietaryRunnerOptions = {
+    /** Most rounds (a model reply plus its tool calls) before the run is stopped. Default 100. */
     maxRounds?: number;
 };
 
 const DEFAULT_MAX_ROUNDS = 100;
 
-export class AgenticLoopRunner<S> implements Runner<S, LoopMessage[]> {
-    private readonly listeners: OnStreamFn<S>[] = [];
-    private readonly controlTools: ControlTool<any>[] = getFlowControlToolsWithZodSchema();
+export class PropietaryRunner<S> extends BaseRunner<S, LoopMessage> {
     private readonly maxRounds: number;
-    private overridingFn: OverridingMessagesForLlmGenerationFn<S, LoopMessage[]> | null = null;
+    /** The hat the model wore when it made the reply being handled. */
+    private replyHat = "";
 
+    /** `config.getModelByHat` must hand back a `LoopModel` for every hat. */
     constructor(
-        private readonly config: Readonly<Config<S>>,
-        private readonly llmModels: Readonly<Record<string, LoopModel>>,
-        options: AgenticLoopOptions = {},
+        config: RunnerConfig<S>,
+        options: PropietaryRunnerOptions = {},
     ) {
+        super(config);
         this.maxRounds = options.maxRounds ?? DEFAULT_MAX_ROUNDS;
     }
 
-    registerStream(onStreamFn: OnStreamFn<S>): void {
-        this.listeners.push(onStreamFn);
+    private tryNotify(data: FlowChangeUpdate<S>){
+        this.config.onStream && this.config.onStream(data)
     }
 
-    setOverridingMessagesForLlmGeneration(fn: OverridingMessagesForLlmGenerationFn<S, LoopMessage[]>): void {
-        this.overridingFn = fn;
-    }
-
-    async getHatBasedContext(state: ControlState<S>): Promise<string> {
-        const context = await generateDefaultHatBasedContext(state, this.config.stateSchema ?? {});
-        return [context, "## Current state", "```json\n" + JSON.stringify(state.state, null, 2) + "\n```"].join("\n\n");
-    }
-
-    async run(query: string): Promise<void> {
-        let cs: ControlState<S> = {
-            state: structuredClone(this.config.initialState),
-            memos: [],
-            currentHat: this.config.initialHatName,
-            userQuery: query,
-            invocationHistory: [],
-            configRef: this.config,
-        };
-        // the listeners first get the starting point, then one diff per step that changed something
-        this.emit({
-            state: { type: "before-after", before: undefined, after: cs.state },
-            currentHat: { type: "before-after", before: undefined, after: cs.currentHat },
+    public async run(query: string): Promise<void> {
+        this.tryNotify({
+            state: { type: "before-after", before: undefined, after: this.controlState.state },
+            currenthat: { type: "before-after", before: undefined, after: this.controlState.currenthat },
         });
+        this.controlState.historicalMessages.push({ role: "user", content: query, hat: this.controlState.currenthat });
+        await this.runLoop();
+    }
 
-        let messages: LoopMessage[] = [];
-
+    private async runLoop(): Promise<void> {
         for (let round = 0; round < this.maxRounds; round++) {
-            // ---- a new hat starts from the user query only: what the previous hat said and did is left behind
-            // (its findings travel in the state and the memos, which the hat's system context carries)
-            if(this.overridingFn){
-                messages = await this.overridingFn(cs, messages)
+            const messages = await this.handleMessagesForLlm();
+            const reply = await this.callModel(messages);
+            if (reply.truncated && reply.toolCalls.length === 0) {
+                throw new Error(
+                    `The ${this.controlState.currenthat} hat's reply was cut off at the model's token limit before any tool call; raise the context size.`,
+                );
             }
-
-            // ---- llm: the current hat's model, with the hat's domain tools and the CF_ tools
-            const reply = await this.callLlm(cs, messages);
-            messages.push({
-                role: "assistant",
-                content: reply.content,
-                ...(reply.reasoning ? { reasoning: reply.reasoning } : {}),
-                toolCalls: reply.toolCalls,
-            });
-
-            // ---- no tool call: the run ends
-            if (reply.toolCalls.length === 0) {
-                this.reportGivingUp(cs, reply);
+            if (this.mustTerminate(reply)) {
+                this.giveUp(reply);
                 return;
             }
-            this.emit({ toolCalls: callEvents(reply, cs.currentHat) });
-
-            // ---- tools: in order, each on the result of the one before
-            const before: BaseControlState<S> = cs;
-            const responses: ToolCallEvent[] = [];
-            for (const call of reply.toolCalls) {
-                const { next, message } = await this.runCall(call, cs);
-                cs = next;
-                messages.push({ role: "tool", toolCallId: call.id, name: call.name, content: message });
-                // the hat that made the call is the one worn before this round's tools (a CF_changeHat reply comes with the new hat)
-                responses.push({ type: "response", id: call.id, hatName: before.currentHat, toolName: call.name, response: message });
+            this.replyHat = this.controlState.currenthat;
+            this.controlState.historicalMessages.push({
+                role: "assistant",
+                content: { content: reply.content, reasoning: reply.reasoning, toolCalls: reply.toolCalls },
+                hat: this.replyHat,
+            });
+            const toolMessages = await this.invokeToolMessage(reply);
+            this.controlState.historicalMessages.push(...toolMessages);
+            if(this.config.onSingleLoopCompleted){
+                this.controlState = this.config.onSingleLoopCompleted(this.controlState);
             }
-
-            const { change } = diffControlState(before, cs);
-            change.toolCalls = responses;
-            this.emit(change);
         }
-
         throw new Error(`The agent was still running after ${this.maxRounds} rounds; stopped.`);
     }
 
-    // ---------------------------------------------------------------- steps
+    /** The model made no tool call: there is nothing left for it to do. */
+    private mustTerminate(reply: LoopReply): boolean {
+        return reply.toolCalls.length === 0;
+    }
 
-    /** The message a run starts from: the user's query. */
+    /** Stopping with quests still open is giving up: say so, with the model's last words. */
+    private giveUp(reply: LoopReply): void {
+        const open = Object.values(this.config.quests)
+            .filter((q) => !isQuestCompleted(this.controlState, this.config, q.name))
+            .map((q) => q.name);
+        if (open.length === 0) return;
+        const hat = this.controlState.currenthat;
+        const lastWords = reply.content.trim();
+        const message =
+            `The LLM is giving up: the ${hat} hat made no tool call with quests still open (${open.join(", ")}).` +
+            (lastWords ? ` Its last words: ${lastWords}` : "");
+        const memo: Memo = { tags: ["system", "gave-up"], message };
+        this.controlState = { ...this.controlState, memos: [...this.controlState.memos, memo] };
+        this.tryNotify({ memos: { type: "array-in-out", takenOut: [], takenIn: [memo] } });
+    }
 
-
-    private async callLlm(cs: ControlState<S>, messages: LoopMessage[]): Promise<LoopReply> {
-        const hat = this.config.hats[cs.currentHat];
-        if (!hat) throw new Error(`Unknown hat "${cs.currentHat}"`);
-        const model = this.llmModels[hat.llmModelName];
-        if (!model) throw new Error(`No model "${hat.llmModelName}" given for hat "${hat.name}"`);
-
+    private async callModel(messages: LoopMessage[]): Promise<LoopReply> {
+        const hatName = this.controlState.currenthat;
+        const hat = this.config.hats[hatName];
+        if (!hat) throw new Error(`Unknown hat "${hatName}"; known hats: ${Object.keys(this.config.hats).join(", ")}.`);
+        const model = this.config.getModelByHat<LoopModel>(hat.name);
+        if (!model) {
+            throw new Error(
+                `The ${hatName} hat needs the LLmodel, but it cannot be found`,
+            );
+        }
         const tools: LoopToolDefinition[] = [
-            ...getExposedTools(cs.currentHat, this.config).map((t) => ({
+            ...getExposedTools(hatName, this.config).map((t) => ({
                 name: t.name,
                 description: t.description,
                 parameters: t.paramsSchema,
             })),
-            ...this.controlTools.map((t) => ({
+            ...getFlowControlToolsWithZodSchema(this.config).map((t) => ({
                 name: t.name,
                 description: t.description,
                 parameters: z.toJSONSchema(t.paramsSchema as z.ZodType),
             })),
         ];
+        return model.complete(messages, tools);
+    }
 
-        const reply = await model.complete(await this.messagesForLlm(cs, messages), tools);
-        // A reply cut off by the token limit has no tool calls, which would otherwise read as "done".
-        if (reply.truncated && reply.toolCalls.length === 0) {
-            throw new Error(
-                `Model "${hat.llmModelName}" (hat "${hat.name}") hit its token limit before making a tool call. ` +
-                "Give it a larger context window or turn its thinking off.",
-            );
+    /**
+     * Runs the reply's tool calls in order, each on the result of the previous one, streaming the calls,
+     * the change and the responses. Returns the tool messages to append to the history.
+     */
+    private async invokeToolMessage(reply: LoopReply): Promise<AgenticMessage[]> {
+        const hat = this.replyHat;
+        const controlTools = new Map(getFlowControlToolsWithZodSchema(this.config).map((t) => [t.name, t]));
+
+        this.tryNotify({
+            toolCalls: reply.toolCalls.map((call, i): ToolCallEvent => ({
+                type: "call",
+                id: call.id,
+                hat,
+                toolName: call.name,
+                params: call.args,
+                // what the model thought or wrote rides on the first call only
+                reasoning: i === 0 ? [reply.reasoning, reply.content].filter(Boolean).join("\n") || undefined : undefined,
+            })),
+        });
+
+        const before = this.controlState;
+        let current = this.controlState;
+        const messages: AgenticMessage[] = [];
+        const responses: ToolCallEvent[] = [];
+        for (const call of reply.toolCalls) {
+            const controlTool = controlTools.get(call.name);
+            const step = controlTool
+                ? await runControlTool(controlTool, call.args, current)
+                : await runDomainTool(call.name, call.args, current, this.config);
+            current = step.next;
+            responses.push({ type: "response", id: call.id, hat, toolName: call.name, response: step.message });
+            messages.push({
+                role: "tool",
+                content: { toolCallId: call.id, name: call.name, content: step.message },
+                hat,
+            });
         }
-        return reply;
+        this.controlState = current;
+
+        const change: FlowChangeUpdate<S> = { ...diffControlState(before, current), toolCalls: responses };
+        this.tryNotify(change);
+        return messages;
     }
 
-    private async messagesForLlm(cs: ControlState<S>, messages: LoopMessage[]): Promise<LoopMessage[]> {
-        if (this.overridingFn) return this.overridingFn(cs, messages);
-        return [{ role: "system", content: await this.getHatBasedContext(cs) }, ...messages];
+    protected fromInternalMessage(i: LoopMessage): AgenticMessage {
+        const hat = this.controlState.currenthat;
+        switch (i.role) {
+            case "system":
+            case "user":
+                return { role: i.role, content: i.content, hat };
+            case "assistant":
+                return { role: "assistant", content: { content: i.content, reasoning: i.reasoning, toolCalls: i.toolCalls }, hat };
+            case "tool":
+                return { role: "tool", content: { toolCallId: i.toolCallId, name: i.name, content: i.content }, hat };
+        }
     }
 
-    private runCall(call: LoopToolCall, cs: ControlState<S>) {
-        const controlTool = this.controlTools.find((t) => t.name === call.name);
-        return controlTool ? runControlTool(controlTool, call.args, cs) : runDomainTool(call.name, call.args, cs);
+    protected toInternalMessage(m: AgenticMessage): LoopMessage {
+        switch (m.role) {
+            case "system":
+            case "user":
+                return { role: m.role, content: String(m.content) };
+            case "assistant":
+                return {
+                    role: "assistant",
+                    content: m.content?.content ?? "",
+                    reasoning: m.content?.reasoning,
+                    toolCalls: m.content?.toolCalls ?? [],
+                };
+            case "tool":
+                return { role: "tool", toolCallId: m.content.toolCallId, name: m.content.name, content: m.content.content };
+            default:
+                throw new Error(`Unknown message role "${m.role}".`);
+        }
     }
-
-    /** A reply with 0 tool calls while a quest is still open means the LLM gave up: reported as a system memo. */
-    private reportGivingUp(cs: ControlState<S>, reply: LoopReply): void {
-        const openQuests = Object.keys(this.config.quests).filter((name) => !isQuestCompleted(cs, name));
-        if (openQuests.length === 0) return;
-        const lastWords = [reply.reasoning, reply.content].map((p) => p?.trim()).filter(Boolean).join("\n");
-        const memo: Memo = {
-            tags: ["system", "gave-up"],
-            message:
-                `The LLM is giving up: the ${cs.currentHat} hat made no tool call with quests still open (${openQuests.join(", ")}).` +
-                (lastWords ? `\nIts last words: ${lastWords}` : ""),
-        };
-        this.emit({ memos: { type: "array-in-out", takenOut: [], takenIn: [memo] } });
-    }
-
-    private emit(change: FlowChangeUpdate<S>): void {
-        for (const listener of this.listeners) listener(change);
-    }
-}
-
-/** The calls of a reply; its reasoning belongs to the whole reply, so it rides on the first call only. */
-function callEvents(reply: LoopReply, hatName: string): ToolCallEvent[] {
-    const reasoning = [reply.reasoning, reply.content].map((p) => p?.trim()).filter(Boolean).join("\n");
-    return reply.toolCalls.map((call, i): ToolCallEvent => ({
-        type: "call",
-        id: call.id,
-        hatName,
-        toolName: call.name,
-        params: call.args,
-        ...(i === 0 && reasoning ? { reasoning } : {}),
-    }));
 }

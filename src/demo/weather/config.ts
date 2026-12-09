@@ -144,7 +144,6 @@ const initialState: WeatherReportState = {
 const weatherman: HatComposer<WeatherReportState> = {
     name: "weatherman",
     description: "Wear this to set the timeline (the range of days) and gather the weather report of each day in it.",
-    llmModelName: "qwen",
     getBaselineContext: async (state) => {
         if (!state.range) {
             return [
@@ -168,7 +167,6 @@ const weatherman: HatComposer<WeatherReportState> = {
 const logistic: HatComposer<WeatherReportState> = {
     name: "logistic",
     description: "Wear this to prepare the equipment to bring over the timeline, once its weather is gathered.",
-    llmModelName: "qwen", // shares the weatherman's model
     getBaselineContext: async (state) => {
         if (!state.range) return "You are the logistic. The timeline is not set yet: the weatherman has to set it before any equipment can be prepared.";
         const weatherByDay = daysInRange(state.range).map((day) => `  ${day}: ${state.reportByDay[day] ?? "no weather reported"}`);
@@ -196,7 +194,7 @@ const setTimeline: Quest<WeatherReportState> = {
     name: "setTimeline",
     description: "Set the timeline: the first and last day to report",
     requiredQuestNames: [],
-    suggestedHatNames: [], // weatherman, from recommendedQuestNames
+    suggestedhats: [], // weatherman, from recommendedQuestNames
     definitionOfDone: ["The range is set, with rangeFrom on or before rangeTo"],
     isDone: (state) => state.range !== null,
 };
@@ -205,7 +203,7 @@ const gatherWeather: Quest<WeatherReportState> = {
     name: "gatherWeather",
     description: "Gather the weather report of every day of the timeline",
     requiredQuestNames: ["setTimeline"],
-    suggestedHatNames: [], // weatherman, from recommendedQuestNames
+    suggestedhats: [], // weatherman, from recommendedQuestNames
     definitionOfDone: ["Every day in the range (both ends included) has an entry in reportByDay"],
     isDone: (state) => state.range !== null && missingDays(state).length === 0,
 };
@@ -215,7 +213,7 @@ const prepareEquipment: Quest<WeatherReportState> = {
     name: "prepareEquipment",
     description: "Prepare the equipment to bring over the timeline, and confirm the list is complete",
     requiredQuestNames: ["gatherWeather"],
-    suggestedHatNames: [], // logistic, from recommendedQuestNames
+    suggestedhats: [], // logistic, from recommendedQuestNames
     definitionOfDone: [
         "Every day in the range has an entry in equipmentByDay (only the logistic hat can fill it: switch to it first)",
         "equipmentByDay holds only equipment given by the tools, never items you made up",

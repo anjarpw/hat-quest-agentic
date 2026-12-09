@@ -1,7 +1,7 @@
 // The demos there are, shared by the wizard (index.ts) and the direct entry point (run.ts).
 // Each demo is loaded on demand, and takes the type of runner to run on.
 
-import type { RunnerType } from "./runners.js";
+import type { RunnerType } from "./createRunners.js";
 
 export type Demo = { name: string; summary: string; run: (runnerType: RunnerType) => Promise<void> };
 

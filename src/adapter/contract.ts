@@ -1,23 +1,48 @@
-import type { BaseControlState, ControlState, Memo } from "../models/index.js"
+import type { AgenticMessage, Config, ControlState } from "../models/index.js"
 
-export type OverridingMessagesForLlmGenerationFn<S,TContextTypes extends any[]> =  (state: ControlState<S>, cumulativeContext: Readonly<TContextTypes>) =>  Promise<TContextTypes>
-export interface Runner<S, TContextTypes extends any[]> {
-
-    /** Adds a listener that receives every change of state of every later run. */
-    registerStream(onStreamFn: OnStreamFn<S>): void
-
-
-    getHatBasedContext(state: ControlState<S>): Promise<string>
-
-
-    setOverridingMessagesForLlmGeneration(fn: OverridingMessagesForLlmGenerationFn<S,TContextTypes>): void
-
-
+export interface Runner<S> {
     /** Runs the agent for the query; changes go to the registered listeners. Settles when the run ends. */
     run(query: string): Promise<void>
 }
 
-export type OnStreamFn<S> = (data: FlowChangeUpdate<S>) => void
+
+
+
+export type RunnerConfig<S> = Config<S> & {
+    /** The messages to send the model for the next round, built from the control state. */
+    composingLlmMessage: (controlState: Readonly<ControlState<S>>) => Promise<AgenticMessage[]>
+    /** Called after each round (the model's reply and its tool calls); may rewrite the control state, e.g. to trim the history. */
+    onSingleLoopCompleted?: (controlState: Readonly<ControlState<S>>) => ControlState<S>
+    /** Every change to the control state, and every tool call, as it happens. */
+    onStream?: (data: FlowChangeUpdate<S>) => void
+
+    getModelByHat<TModel>(hat: string): TModel
+}
+
+export abstract class BaseRunner<S, InternalMessage> implements Runner<S> {
+    protected controlState: ControlState<S>
+
+    constructor(
+        protected readonly config: RunnerConfig<S>,
+    ) {
+        this.controlState = {
+            memos: [],
+            historicalMessages: [],
+            state: JSON.parse(JSON.stringify(config.initialState)),
+            currenthat: config.initialhat,
+        }
+    }
+
+    protected async handleMessagesForLlm(): Promise<InternalMessage[]> {
+        const toSend = await this.config.composingLlmMessage(this.controlState)
+        return toSend.map((m) => this.toInternalMessage(m))
+    }
+
+    public abstract run(query: string): Promise<void>
+
+    protected abstract fromInternalMessage(i: InternalMessage): AgenticMessage
+    protected abstract toInternalMessage(i: AgenticMessage): InternalMessage
+}
 
 export type ParamChanges<T> =
     | {
@@ -49,7 +74,7 @@ export type ToolCallEvent =
     | {
         type: "call",
         id: string,
-        hatName: string,
+        hat: string,
         toolName: string,
         params: unknown,
         /** What the model thought or wrote before making this call; on the first call of a reply only. */
@@ -58,13 +83,13 @@ export type ToolCallEvent =
     | {
         type: "response",
         id: string,
-        hatName: string,
+        hat: string,
         toolName: string,
         response: string
     }
 
 export type FlowChangeUpdate<S> = Partial<{
-    [K in keyof BaseControlState<S>]: ParamChanges<BaseControlState<S>[K]>
+    [K in keyof ControlState<S>]: ParamChanges<ControlState<S>[K]>
 } & {
     toolCalls: ToolCallEvent[]
 }>

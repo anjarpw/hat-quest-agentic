@@ -11,7 +11,7 @@
 import { existsSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { demos, type Demo } from "./catalog.js";
-import { isRunnerType, runnerSummaries, runnerTypes, type RunnerType } from "./runners.js";
+import { isRunnerType, runnerSummaries, runnerTypes, type RunnerType } from "./createRunners.js";
 
 // Variables already set in the shell win over the file; the demo reads the file the same way.
 if (existsSync(".env")) process.loadEnvFile(".env");

@@ -1,7 +1,7 @@
 # hat-quest-agentic
 
 A small, framework-neutral wrapper for agentic loops, built around **state**, **hats** and **quests**.
-It currently runs on LangGraph.
+It currently runs on a plain call-the-model / run-the-tools loop (`PropietaryRunner`); the `Runner` contract leaves room for other frameworks.
 
 ## Background
 
@@ -145,10 +145,14 @@ const config = new ConfigComposer<MyState>()
   .addHat(hat)
   .addQuest(quest)
   .addStateSchema(schema) // JSON Schema of MyState
-  .build("initialHatName", initialState);
+  .build("initialhat", initialState);
 
-const runner = new LangGraphRunner(config, { "my-model": chatModel }); // keyed by the hats' llmModelName
-runner.registerStream((change) => console.log(change));
+// defaultCallbacks: the hat's context as the system message, then the history; the second argument watches the run
+const runner = new PropietaryRunner(
+  defaultCallbacks(config, (change) => console.log(change)),
+  config,
+  { "my-model": new OllamaLoopModel({ model: "qwen3:8b" }) }, // keyed by the hats' llmModelName
+);
 await runner.run("what the user asks for");
 ```
 
@@ -176,7 +180,7 @@ The model must be able to call tools; `granite4.1:3b` is known to work for the c
 |---|---|
 | `src/models` | Types: `Hat`, `Quest`, `Tool`, `Config`, `ControlState`, `Memo` |
 | `src/helper` | `ConfigComposer`, context generation, control tools |
-| `src/adapter` | The `Runner` contract and the LangGraph adapter |
+| `src/adapter` | The `Runner` contract, the default callbacks and the framework-free `PropietaryRunner` |
 | `src/demo/cashier` | The mart cashier demo: cashier and kitchen hats, two quests ([details](src/demo/README.md)) |
 | `src/demo/weather` | The weather trip demo: weatherman and logistic hats, three quests |
 

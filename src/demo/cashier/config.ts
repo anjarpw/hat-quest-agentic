@@ -258,7 +258,6 @@ const martStateSchema = {
 const cashier: HatComposer<MartState> = {
     name: "cashier",
     description: "Wear this to scan the items of the customer's order into the basket.",
-    llmModelName: "qwen",
     getBaselineContext: async (state) => {
         const scanned = state.basket
             .map((line) => {
@@ -272,7 +271,7 @@ const cashier: HatComposer<MartState> = {
             "Scan each requested item exactly once: never scan again an item already in the basket. Several of the same ordinary item (e.g. two chocolate bars) are one scanItem call with quantity 2; coffee and food are one call each, with quantity 1.",
             `In the basket so far:\n  ${scanned}`,
             state.scanAllConfirmed
-                ? "The order is confirmed as fully scanned. Your job is done: hand over to the kitchen now by calling CF_changeHat with hatName \"kitchen\" (do not answer in text)."
+                ? "The order is confirmed as fully scanned. Your job is done: hand over to the kitchen now by calling CF_changeHat with hat \"kitchen\" (do not answer in text)."
                 : "When every item of the customer's order is in the basket, complete the 'scanAll' quest. Please don't add duplicated item.",
                 
         ].join("\n");
@@ -290,7 +289,6 @@ const linesNeedingTreatment = (state: Readonly<MartState>) =>
 const kitchen: HatComposer<MartState> = {
     name: "kitchen",
     description: "Wear this to investigate each basket line that needs treatment (ice, syrup, milk, sugar, cutlery, reheating) and do its open steps.",
-    llmModelName: "qwen",
     getBaselineContext: async (state) => {
         const pending = linesNeedingTreatment(state);
         const treatment = pending.length
@@ -318,7 +316,7 @@ const scanAll: Quest<MartState> = {
     name: "scanAll",
     description: "Scan every item of the customer's order into the basket",
     requiredQuestNames: [],
-    suggestedHatNames: [], // cashier, from recommendedQuestNames
+    suggestedhats: [], // cashier, from recommendedQuestNames
     definitionOfDone: [
         "Every item the customer asked for in their order is in the basket (scanItem), with the options they chose, regardless of whether it is ready yet",
         "It is confirmed with CF_markQuestAsCompleted('scanAll'); scanning another item afterwards clears the confirmation",
@@ -339,7 +337,7 @@ const prepareAll: Quest<MartState> = {
     name: "prepareAll",
     description: "Prepare every coffee and food in the basket until its status is ready",
     requiredQuestNames: ["scanAll"],
-    suggestedHatNames: [], // kitchen, from recommendedQuestNames
+    suggestedhats: [], // kitchen, from recommendedQuestNames
     definitionOfDone: [
         "Every coffee and food line in the basket has the status 'ready', that is every step of its todoChecklists is done",
     ],
