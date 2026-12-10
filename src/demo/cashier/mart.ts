@@ -2,7 +2,7 @@ export type MartState = {
     basket: BasketItem[]
     availableItems: Item[]
     /** Whether the cashier confirmed every item of the customer's order is in the basket (quest 'scanAll'); scanning another item clears it. */
-    scanAllConfirmed: boolean
+    allItemsScanned: boolean
 }
 export type Item = {
     name: string
@@ -24,7 +24,7 @@ export type BasketItem = {
 export function generateDefaultMartState(): MartState {
     return {
         basket: [],
-        scanAllConfirmed: false,
+        allItemsScanned: false,
         availableItems: [
             { name: 'Caffe latte', sku: 'CF-LATTE', quantity: 20, itemType: 'coffee', options: { temperature: ['hot', 'iced'], syrup: ['none', 'vanilla', 'caramel', 'hazelnut'], milk: ['whole', 'oat', 'soy', 'almond'], sugar: ['none', 'less', 'normal', 'extra'] } },
             { name: 'Americano', sku: 'CF-AMERICANO', quantity: 20, itemType: 'coffee', options: { temperature: ['hot', 'iced'], syrup: ['none', 'vanilla', 'caramel', 'hazelnut'], sugar: ['none', 'less', 'normal', 'extra'] } },

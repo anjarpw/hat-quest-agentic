@@ -1,6 +1,6 @@
 export type Hat<S = any> = {
   name: string;                               // hat name, unique
-  description: string;                        // shown to the LLM so it knows when to wear it
+  wearThisIf: string;                        // shown to the LLM so it knows when to wear it
   getBaselineContext: (state: Readonly<S>) => Promise<string>;  // loaded in step 2.3, rebuilt each step from the current state
   toolNames: string[];                        // names of registered tools
 };

@@ -147,7 +147,7 @@ const tools: Tool<any, SampleState>[] = [
 
 const hat1Composer: HatComposer = {
     name: "writer",
-    description: "Wear this to write or rewrite the draft",
+    wearThisIf: "Wear this to write or rewrite the draft",
     getBaselineContext: async () => "You are a concise technical writer.",
     toolNames: ["writeDraft"],
     recommendedQuestNames: ["write"],
@@ -155,7 +155,7 @@ const hat1Composer: HatComposer = {
 
 const hat2Composer: HatComposer = {
     name: "reviewer",
-    description: "Wear this to critique the draft and approve it when it is good enough",
+    wearThisIf: "Wear this to critique the draft and approve it when it is good enough",
     getBaselineContext: async () =>
         [
             "You are a strict reviewer.",
@@ -168,7 +168,7 @@ const hat2Composer: HatComposer = {
 
 const hat3Composer: HatComposer = {
     name: "editor",
-    description: "Wear this to fix the draft according to the review notes",
+    wearThisIf: "Wear this to fix the draft according to the review notes",
     getBaselineContext: async () => "You apply review notes to the draft without changing its intent.",
     toolNames: ["writeDraft"],
 };

@@ -22,7 +22,7 @@ A cashier serving a customer needs to track:
 | Items in the basket | `basket`: one line per scan, with its own id (`B1`, `B2`, ...), its `sku`, `quantity` and `selectedOptions` |
 | What is left to do for each item | `todoChecklists`: the steps of the line (`iceAdded`, `syrupAdded:<flavor>`, `milkAdded:<variant>`, `sugarAdded:<level>`, `utensilAdded:<cutlery>`, `reheated`), each `true` once done |
 | Status of each item | `status`: `requested` until every step of its checklist is done, then `ready` |
-| Whether scanning is finished | `scanAllConfirmed`: set when the agent marks the `scanAll` quest, cleared by any later scan |
+| Whether scanning is finished | `allItemsScanned`: set when the agent marks the `scanAll` quest, cleared by any later scan |
 | What can be sold | `availableItems`: name, `sku`, stock, type (`coffee`, `food` or `ordinary`) and the options it can be ordered with |
 
 For example, a basket half way through preparation:
@@ -90,7 +90,7 @@ sugar, a chicken bento with chopsticks, a mineral water and two chocolate bars.
 
 | Quest | Requires | Done when | Checked by |
 |---|---|---|---|
-| `scanAll` | - | Every item the customer asked for is in the basket, ready or not | The agent marks it (`setDone` sets `scanAllConfirmed`): only it knows the order |
+| `scanAll` | - | Every item the customer asked for is in the basket, ready or not | The agent marks it (`setDone` sets `allItemsScanned`): only it knows the order |
 | `prepareAll` | `scanAll` | The basket is not empty and every coffee and food line is `ready` | `isDone(state)` only |
 
 An expected run:

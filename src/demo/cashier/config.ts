@@ -62,7 +62,7 @@ const scanItem: Tool<ScanParams, MartState> = {
                 const line: BasketItem = { id: generateBasketItemId(prev.basket), sku, quantity, status: "requested", selectedOptions, todoChecklists: {} };
                 line.todoChecklists = generateChecklistInstruction(line);
                 line.status = isChecklistCompleted(line.todoChecklists);
-                return { basket: [...prev.basket, line], scanAllConfirmed: false };
+                return { basket: [...prev.basket, line], allItemsScanned: false };
             },
         };
     },
@@ -228,7 +228,7 @@ const martStateSchema = {
                 },
             },
         },
-        scanAllConfirmed: {
+        allItemsScanned: {
             type: "boolean",
             description: "Whether the cashier confirmed every item of the customer's order is in the basket (the 'scanAll' quest). Scanning another item clears it.",
         },
@@ -257,7 +257,8 @@ const martStateSchema = {
 
 const cashier: HatComposer<MartState> = {
     name: "cashier",
-    description: "Wear this to scan the items of the customer's order into the basket.",
+    wearThisIf: "Wear this to scan the items of the customer's order into the basket.",
+    
     getBaselineContext: async (state) => {
         const scanned = state.basket
             .map((line) => {
@@ -267,10 +268,10 @@ const cashier: HatComposer<MartState> = {
             .join("\n  ") || "nothing yet";
         return [
             "You are the cashier. Your only job is to scan every item the customer asked for into the basket, with the options they chose (scanItem).",
-            "Do not prepare anything: adding ice, syrup, milk and so on is not yours, and an item does not need to be ready to be in the basket.",
-            "Scan each requested item exactly once: never scan again an item already in the basket. Several of the same ordinary item (e.g. two chocolate bars) are one scanItem call with quantity 2; coffee and food are one call each, with quantity 1.",
+            "Do not prepare anything as it's not your task! An item does not need to be ready to be in the basket.",
+            "Scan each requested item exactly once: never scan again an item already in the basket. But please make sure everything that is mention is scanned",
             `In the basket so far:\n  ${scanned}`,
-            state.scanAllConfirmed
+            state.allItemsScanned
                 ? "The order is confirmed as fully scanned. Your job is done: hand over to the kitchen now by calling CF_changeHat with hat \"kitchen\" (do not answer in text)."
                 : "When every item of the customer's order is in the basket, complete the 'scanAll' quest. Please don't add duplicated item.",
                 
@@ -288,7 +289,7 @@ const linesNeedingTreatment = (state: Readonly<MartState>) =>
 
 const kitchen: HatComposer<MartState> = {
     name: "kitchen",
-    description: "Wear this to investigate each basket line that needs treatment (ice, syrup, milk, sugar, cutlery, reheating) and do its open steps.",
+    wearThisIf: "Wear this to investigate each basket line that needs treatment (ice, syrup, milk, sugar, cutlery, reheating) and do its open steps.",
     getBaselineContext: async (state) => {
         const pending = linesNeedingTreatment(state);
         const treatment = pending.length
@@ -319,11 +320,12 @@ const scanAll: Quest<MartState> = {
     suggestedhats: [], // cashier, from recommendedQuestNames
     definitionOfDone: [
         "Every item the customer asked for in their order is in the basket (scanItem), with the options they chose, regardless of whether it is ready yet",
+        "Please ensure that all items are scanned with the right quantity",
         "It is confirmed with CF_markQuestAsCompleted('scanAll'); scanning another item afterwards clears the confirmation",
     ],
     // the confirmation only counts with something in the basket
-    isDone: (state) => state.scanAllConfirmed && state.basket.length > 0,
-    setDone: (state) => ({ ...state, scanAllConfirmed: true }),
+    isDone: (state) => state.allItemsScanned && state.basket.length > 0,
+    setDone: (state) => ({ ...state, allItemsScanned: true }),
 };
 
 /** Whether the basket line is a coffee or a food (what the kitchen prepares); ordinary items are ready at scan. */

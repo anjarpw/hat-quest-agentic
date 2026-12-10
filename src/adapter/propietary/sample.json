@@ -1,0 +1,117 @@
+[
+    {
+        "role": "user",
+        "content":"Hi! I'd like an iced caffe latte with oat milk and vanilla syrup, and a hot americano with less sugar. Also one chicken bento with chopsticks, a mineral water and two chocolate bars. That's all, thanks."
+    },
+    {
+        "role": "system",
+        "content": "## State schema\nThe state below follows this JSON Schema:\n```json\n{\n  \"type\": \"object\",\n  \"description\": \"The FamMart counter: what the customer has asked for, and what the mart sells.\",\n  \"properties\": {\n    \"basket\": {\n      \"type\": \"array\",\n      \"description\": \"The items of the current customers order.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"id\": {\n            \"type\": \"string\",\n            \"description\": \"Identifier of this basket line.\"\n          },\n          \"sku\": {\n            \"type\": \"string\",\n            \"description\": \"SKU of the item, as in availableItems.\"\n          },\n          \"quantity\": {\n            \"type\": \"number\",\n            \"description\": \"How many of this item the customer wants.\"\n          },\n          \"status\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"requested\",\n              \"ready\"\n            ],\n            \"description\": \"'requested' until the item is prepared, then 'ready'.\"\n          },\n          \"selectedOptions\": {\n            \"type\": \"object\",\n            \"description\": \"The option chosen for this item, keyed by option name (e.g. temperature: iced). Values come from the item's options.\",\n            \"additionalProperties\": {\n              \"type\": \"string\"\n            }\n          },\n          \"todoChecklists\": {\n            \"type\": \"object\",\n            \"description\": \"The preparation steps of this item, keyed by step (e.g. iceAdded, syrupAdded:vanilla): false while still to do,true once done.\",\n            \"additionalProperties\": {\n              \"type\": \"boolean\"\n            }\n          }\n        }\n      }\n    },\n    \"allItemsScanned\": {\n      \"type\": \"boolean\",\n      \"description\": \"Whether the cashier confirmed every item of the customer's order is in the basket (the 'scanAll' quest). Scanning another item clears it.\"\n    },\n    \"availableItems\": {\n      \"type\": \"array\",\n      \"description\": \"What the mart sells.\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"name\": {\n            \"type\": \"string\",\n            \"description\": \"Human name of the item.\"\n          },\n          \"sku\": {\n            \"type\": \"string\",\n            \"description\": \"Identifier of the item.\"\n          },\n          \"quantity\": {\n            \"type\": \"number\",\n            \"description\": \"How many the mart has in stock.\"\n          },\n          \"itemType\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"ordinary\",\n              \"food\",\n              \"coffee\"\n            ],\n            \"description\": \"Whether the item needs preparation: coffee and food do, ordinary does not.\"\n          },\n          \"options\": {\n            \"type\": \"object\",\n            \"description\": \"The choices the customer has for this item, keyed by option name, each with its allowed values.\",\n            \"additionalProperties\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": \"string\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n```"
+    },
+    {
+        "role": "system",
+        "content":"## Current hat: cashier\n\nWear this to scan the items of the customer's order into the basket.\n\nYou are the cashier. Your only job is to scan every item the customer asked for into the basket, with the options they chose (scanItem).\nDo not prepare anything as it's not your task! An item does not need to be ready to be in the basket.\nScan each requested item exactly once: never scan again an item already in the basket. But please make sure everything that is mention is scanned\nIn the basket so far:\n  B1: CF-LATTE x1 (milk=oat, syrup=vanilla, temperature=iced)\n  B2: CF-AMERICANO x1 (sugar=less)\n  B3: FD-BENTO-CHICKEN x1 (cutlery=chopsticks)\n  B4: OR-WATER x1\nWhen every item of the customer's order is in the basket, complete the 'scanAll' quest. Please don't add duplicated item."
+    },
+    {
+        "role": "system",
+        "content":"## Other hats (switch by calling the CF_changeHat tool with its hat param set to the hat's name)\n- kitchen: Wear this to investigate each basket line that needs treatment (ice, syrup, milk, sugar, cutlery, reheating) and do its open steps."
+    },
+    {
+        "role": "system",
+        "content":"## Open quests\n### Ready\n- scanAll: Scan every item of the customer's order into the basket\n  definition of done:\n    - Every item the customer asked for in their order is in the basket (scanItem), with the options they chose, regardless of whether it is ready yet\n    - Please ensure that all items are scanned with the right quantity\n    - It is confirmed with CF_markQuestAsCompleted('scanAll'); scanning another item afterwards clears the confirmation\n  suggested hats: cashier\n  when done, call the CF_markQuestAsCompleted tool with its questName param set to \"scanAll\"\n### Blocked (their dependencies are not completed yet)\n- prepareAll: Prepare every coffee and food in the basket until its status is ready\n  definition of done:\n    - Every coffee and food line in the basket has the status 'ready', that is every step of its todoChecklists is done\n  suggested hats: kitchen\n  checked automatically from the state: do not mark it yourself\n  waiting for: scanAll"
+    },
+    {
+        "role": "system",
+        "content": "## Current state\n{\n  \"basket\": [\n    {\n      \"id\": \"B1\",\n      \"sku\": \"CF-LATTE\",\n      \"quantity\": 1,\n      \"status\": \"requested\",\n      \"selectedOptions\": {\n        \"milk\": \"oat\",\n        \"syrup\": \"vanilla\",\n        \"temperature\": \"iced\"\n      },\n      \"todoChecklists\": {\n        \"iceAdded\": false,\n        \"syrupAdded:vanilla\": false,\n        \"milkAdded:oat\": false\n      }\n    },\n    {\n      \"id\": \"B2\",\n      \"sku\": \"CF-AMERICANO\",\n      \"quantity\": 1,\n      \"status\": \"requested\",\n      \"selectedOptions\": {\n        \"sugar\": \"less\"\n      },\n      \"todoChecklists\": {\n        \"sugarAdded:less\": false\n      }\n    },\n    {\n      \"id\": \"B3\",\n      \"sku\": \"FD-BENTO-CHICKEN\",\n      \"quantity\": 1,\n      \"status\": \"requested\",\n      \"selectedOptions\": {\n        \"cutlery\": \"chopsticks\"\n      },\n      \"todoChecklists\": {\n        \"utensilAdded:chopsticks\": false\n      }\n    },\n    {\n      \"id\": \"B4\",\n      \"sku\": \"OR-WATER\",\n      \"quantity\": 1,\n      \"status\": \"ready\",\n      \"selectedOptions\": {},\n      \"todoChecklists\": {}\n    }\n  ],\n  \"allItemsScanned\": false,\n  \"availableItems\": [\n    {\n      \"name\": \"Caffe latte\",\n      \"sku\": \"CF-LATTE\",\n      \"quantity\": 20,\n      \"itemType\": \"coffee\",\n      \"options\": {\n        \"temperature\": [\n          \"hot\",\n          \"iced\"\n        ],\n        \"syrup\": [\n          \"none\",\n          \"vanilla\",\n          \"caramel\",\n          \"hazelnut\"\n        ],\n        \"milk\": [\n          \"whole\",\n          \"oat\",\n          \"soy\",\n          \"almond\"\n        ],\n        \"sugar\": [\n          \"none\",\n          \"less\",\n          \"normal\",\n          \"extra\"\n        ]\n      }\n    },\n    {\n      \"name\": \"Americano\",\n      \"sku\": \"CF-AMERICANO\",\n      \"quantity\": 20,\n      \"itemType\": \"coffee\",\n      \"options\": {\n        \"temperature\": [\n          \"hot\",\n          \"iced\"\n        ],\n        \"syrup\": [\n          \"none\",\n          \"vanilla\",\n          \"caramel\",\n          \"hazelnut\"\n        ],\n        \"sugar\": [\n          \"none\",\n          \"less\",\n          \"normal\",\n          \"extra\"\n        ]\n      }\n    },\n    {\n      \"name\": \"Cappuccino\",\n      \"sku\": \"CF-CAPPUCCINO\",\n      \"quantity\": 15,\n      \"itemType\": \"coffee\",\n      \"options\": {\n        \"temperature\": [\n          \"hot\",\n          \"iced\"\n        ],\n        \"syrup\": [\n          \"none\",\n          \"vanilla\",\n          \"caramel\",\n          \"hazelnut\"\n        ],\n        \"milk\": [\n          \"whole\",\n          \"oat\",\n          \"soy\",\n          \"almond\"\n        ],\n        \"sugar\": [\n          \"none\",\n          \"less\",\n          \"normal\",\n          \"extra\"\n        ]\n      }\n    },\n    {\n      \"name\": \"Chicken bento\",\n      \"sku\": \"FD-BENTO-CHICKEN\",\n      \"quantity\": 10,\n      \"itemType\": \"food\",\n      \"options\": {\n        \"cutlery\": [\n          \"none\",\n          \"spoon\",\n          \"fork\",\n          \"chopsticks\"\n        ]\n      }\n    },\n    {\n      \"name\": \"Beef curry rice\",\n      \"sku\": \"FD-CURRY-BEEF\",\n      \"quantity\": 8,\n      \"itemType\": \"food\",\n      \"options\": {\n        \"cutlery\": [\n          \"none\",\n          \"spoon\",\n          \"fork\",\n          \"chopsticks\"\n        ]\n      }\n    },\n    {\n      \"name\": \"Onigiri tuna\",\n      \"sku\": \"FD-ONIGIRI-TUNA\",\n      \"quantity\": 12,\n      \"itemType\": \"food\",\n      \"options\": {}\n    },\n    {\n      \"name\": \"Mineral water\",\n      \"sku\": \"OR-WATER\",\n      \"quantity\": 40,\n      \"itemType\": \"ordinary\",\n      \"options\": {}\n    },\n    {\n      \"name\": \"Potato chips\",\n      \"sku\": \"OR-CHIPS\",\n      \"quantity\": 25,\n      \"itemType\": \"ordinary\",\n      \"options\": {}\n    },\n    {\n      \"name\": \"Chocolate bar\",\n      \"sku\": \"OR-CHOCOLATE\",\n      \"quantity\": 30,\n      \"itemType\": \"ordinary\",\n      \"options\": {}\n    }\n  ]\n}"
+    },
+    {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+            {
+                "id": "call_1",
+                "name": "scanItem",
+                "args": {
+                    "sku": "CF-LATTE",
+                    "quantity": 1,
+                    "selectedOptions": {
+                        "milk": "oat",
+                        "syrup": "vanilla",
+                        "temperature": "iced"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "role": "tool",
+        "toolCallId": "call_1",
+        "name": "scanItem",
+        "content": "Success."
+    },
+    {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+            {
+                "id": "call_2",
+                "name": "scanItem",
+                "args": {
+                    "sku": "CF-AMERICANO",
+                    "quantity": 1,
+                    "selectedOptions": {
+                        "sugar": "less"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "role": "tool",
+        "toolCallId": "call_2",
+        "name": "scanItem",
+        "content": "Success."
+    },
+    {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+            {
+                "id": "call_3",
+                "name": "scanItem",
+                "args": {
+                    "sku": "FD-BENTO-CHICKEN",
+                    "quantity": 1,
+                    "selectedOptions": {
+                        "cutlery": "chopsticks"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "role": "tool",
+        "toolCallId": "call_3",
+        "name": "scanItem",
+        "content": "Success."
+    },
+    {
+        "role": "assistant",
+        "content": "",
+        "toolCalls": [
+            {
+                "id": "call_4",
+                "name": "scanItem",
+                "args": {
+                    "sku": "OR-WATER",
+                    "quantity": 1
+                }
+            }
+        ]
+    },
+    {
+        "role": "tool",
+        "toolCallId": "call_4",
+        "name": "scanItem",
+        "content": "Success."
+    }
+]

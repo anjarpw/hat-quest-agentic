@@ -26,7 +26,7 @@ export async function generateContextByDefault<S>(controlState: Readonly<Control
     const hat = config.hats[currenthat]
     if (hat) {
         const baseline = await hat.getBaselineContext(state)
-        say([`## Current hat: ${hat.name}`, hat.description, baseline].filter(Boolean).join("\n\n"))
+        say([`## Current hat: ${hat.name}`, hat.wearThisIf, baseline].filter(Boolean).join("\n\n"))
     } else {
         say(`## Current hat: ${currenthat}\n(unknown, change to one of the hats below)`)
     }
@@ -35,7 +35,7 @@ export async function generateContextByDefault<S>(controlState: Readonly<Control
     const others = Object.values(config.hats).filter(h => h.name !== currenthat)
     if (others.length > 0) {
         say(["## Other hats (switch by calling the CF_changeHat tool with its hat param set to the hat's name)",
-            ...others.map(h => `- ${h.name}: ${h.description}`)].join("\n"))
+            ...others.map(h => `- ${h.name}: ${h.wearThisIf}`)].join("\n"))
     }
 
     // 4. the quests still open, split into those that can be marked as completed now and those still blocked

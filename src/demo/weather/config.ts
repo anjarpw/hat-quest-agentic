@@ -143,7 +143,7 @@ const initialState: WeatherReportState = {
 
 const weatherman: HatComposer<WeatherReportState> = {
     name: "weatherman",
-    description: "Wear this to set the timeline (the range of days) and gather the weather report of each day in it.",
+    wearThisIf: "Wear this to set the timeline (the range of days) and gather the weather report of each day in it.",
     getBaselineContext: async (state) => {
         if (!state.range) {
             return [
@@ -166,7 +166,7 @@ const weatherman: HatComposer<WeatherReportState> = {
 
 const logistic: HatComposer<WeatherReportState> = {
     name: "logistic",
-    description: "Wear this to prepare the equipment to bring over the timeline, once its weather is gathered.",
+    wearThisIf: "Wear this to prepare the equipment to bring over the timeline, once its weather is gathered.",
     getBaselineContext: async (state) => {
         if (!state.range) return "You are the logistic. The timeline is not set yet: the weatherman has to set it before any equipment can be prepared.";
         const weatherByDay = daysInRange(state.range).map((day) => `  ${day}: ${state.reportByDay[day] ?? "no weather reported"}`);

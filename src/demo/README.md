@@ -34,7 +34,7 @@ Two people serve them, one after the other, and each is a **hat**:
 |---|---|
 | `availableItems` | What the mart sells: `name`, `sku`, `quantity` in stock, `itemType` (`coffee`, `food` or `ordinary`) and the `options` it can be ordered with |
 | `basket` | What was scanned, one line per scan, each with its own id (`B1`, `B2`, ...) |
-| `scanAllConfirmed` | Whether the cashier confirmed that every item of the order is in the basket. Scanning another item clears it |
+| `allItemsScanned` | Whether the cashier confirmed that every item of the order is in the basket. Scanning another item clears it |
 
 A basket line (`BasketItem`):
 
@@ -85,7 +85,7 @@ a step already done), so it can correct course on its next turn.
 
 | Tool | Params | What it does |
 |---|---|---|
-| `scanItem` | `sku`, `quantity?`, `selectedOptions?` | Puts the item in the basket with a new id and its checklist; clears `scanAllConfirmed` |
+| `scanItem` | `sku`, `quantity?`, `selectedOptions?` | Puts the item in the basket with a new id and its checklist; clears `allItemsScanned` |
 | `addIce` | `basketItemId` | Marks `iceAdded` |
 | `addSyrup` | `basketItemId`, `flavor` | Marks `syrupAdded:<flavor>` |
 | `addMilk` | `basketItemId`, `variant` | Marks `milkAdded:<variant>` |
@@ -110,7 +110,7 @@ context tells it, once the order is confirmed, to hand over by calling `CF_chang
 
 | Quest | Requires | Done when | Checked by |
 |---|---|---|---|
-| `scanAll` | - | Every item the customer asked for is in the basket, ready or not | The agent marks it with `CF_markQuestAsCompleted` (`setDone` sets `scanAllConfirmed`): only it knows the order |
+| `scanAll` | - | Every item the customer asked for is in the basket, ready or not | The agent marks it with `CF_markQuestAsCompleted` (`setDone` sets `allItemsScanned`): only it knows the order |
 | `prepareAll` | `scanAll` | The basket is not empty and every coffee and food line is `ready` | `isDone(state)` only |
 
 ## An expected run
