@@ -62,7 +62,7 @@ export function createRunner<S>(
                 ...config,
                 // the hat's context as the system message, then the history without memos (they are in the context already)
                 composingLlmMessage: async (cs: Readonly<ControlState<S>>): Promise<AgenticMessage[]> => {
-                    const context = await generateContextByDefault(cs, config, config.stateSchema ?? {});
+                    const context = await generateContextByDefault(cs, config);
                     const userContext = cs.historicalMessages.filter(x => x.role == "user")
                     const nonUserContext = cs.historicalMessages.filter(x => x.role != "user")
                     return [...userContext, ...context, ...nonUserContext];

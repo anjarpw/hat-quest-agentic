@@ -40,7 +40,7 @@ export async function runControlTool<S>(tool: ControlTool<any>, args: unknown, c
         };
     }
     if (next.currenthat !== cs.currenthat) return { next, message: `Now wearing the ${next.currenthat} hat.` };
-    if (next.historicalMessages === cs.historicalMessages && next.state === cs.state) return { next, message: "Nothing changed." };
+    if (next.historicalMessages === cs.historicalMessages && next.state === cs.state) return { next, message: "No changes in other state properties." };
     return { next, message: "Done." };
 }
 

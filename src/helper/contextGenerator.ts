@@ -12,59 +12,45 @@ import { generateAddMemo, generateChangeHat, generateMarkQuestAsCompleted, memos
  * 5. the memos addressed to this hat
  * 6. the current state
  */
-export async function generateContextByDefault<S>(controlState: Readonly<ControlState<S>>, config: Config<S>, schemaObject: object): Promise<AgenticMessage[]> {
+export async function generateContextByDefault<S>(controlState: Readonly<ControlState<S>>, config: Config<S>): Promise<AgenticMessage[]> {
     const { state, currenthat, memos } = controlState
     const messages: AgenticMessage[] = []
-    const say = (content: string) => messages.push({ role: "system", content, hat: currenthat })
+    const say = (content: string, role: string) => messages.push({ role, content, hat: currenthat })
 
-    // 1. the schema of the state
-    if (Object.keys(schemaObject).length > 0) {
-        say(`## State schema\nThe state below follows this JSON Schema:\n\`\`\`json\n${JSON.stringify(schemaObject, null, 2)}\n\`\`\``)
-    }
 
     // 2. the hat being worn, with its baseline context
     const hat = config.hats[currenthat]
     if (hat) {
         const baseline = await hat.getBaselineContext(state)
-        say([`## Current hat: ${hat.name}`, hat.wearThisIf, baseline].filter(Boolean).join("\n\n"))
+        say([`## You're a ${hat.name}`, hat.wearThisIf, baseline].filter(Boolean).join("\n\n"), 'system')
     } else {
-        say(`## Current hat: ${currenthat}\n(unknown, change to one of the hats below)`)
+        say(`## You're a: ${currenthat}`, 'system')
     }
 
-    // 3. the other hats
-    const others = Object.values(config.hats).filter(h => h.name !== currenthat)
-    if (others.length > 0) {
-        say(["## Other hats (switch by calling the CF_changeHat tool with its hat param set to the hat's name)",
-            ...others.map(h => `- ${h.name}: ${h.wearThisIf}`)].join("\n"))
-    }
 
     // 4. the quests still open, split into those that can be marked as completed now and those still blocked
     const open = Object.values(config.quests).filter(q => !isQuestCompleted(controlState, config, q.name))
     if (open.length === 0) {
-        say("## Quests\nAll quests are completed.")
+        say("## Quests\nAll quests are completed.", 'user')
     } else {
         const isReady = (q: Quest<S>) => q.requiredQuestNames.every(d => isQuestCompleted(controlState, config, d))
         const ready = open.filter(isReady)
-        const blocked = open.filter(q => !isReady(q))
-        const parts = ["## Open quests"]
+        // const blocked = open.filter(q => !isReady(q))
+        const parts = ["## To do:"]
         if (ready.length > 0) parts.push("### Ready", ...ready.map(describeQuest))
-        if (blocked.length > 0) {
-            parts.push("### Blocked (their dependencies are not completed yet)",
-                ...blocked.map(q => `${describeQuest(q)}\n  waiting for: ${q.requiredQuestNames.filter(d => !isQuestCompleted(controlState, config, d)).join(", ")}`))
-        }
-        say(parts.join("\n"))
+        // if (blocked.length > 0) {
+        //     parts.push("### Blocked (their dependencies are not completed yet)",
+        //         ...blocked.map(q => `${describeQuest(q)}\n  waiting for: ${q.requiredQuestNames.filter(d => !isQuestCompleted(controlState, config, d)).join(", ")}`))
+        // }
+        say(parts.join("\n"), 'user')
     }
 
     // 5. the memos addressed to this hat
     const mine = memos.filter(m => isMemoForHat(m, currenthat))
     if (mine.length > 0) {
         say(["## Memos (add one with the CF_addMemo tool)",
-            ...mine.map(m => `- [${m.tags.join(", ")}] ${m.message}`)].join("\n"))
+            ...mine.map(m => `- [${m.tags.join(", ")}] ${m.message}`)].join("\n"), 'user')
     }
-
-    // 6. the current state
-    say(`## Current state\n${JSON.stringify(state, null, 2)}`)
-
     return messages
 }
 

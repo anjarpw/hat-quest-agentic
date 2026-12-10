@@ -28,7 +28,11 @@ export function generateChangeHat(paramsSchema: object, config: Config<any>): Co
     return {
         name: CONTROL_FLOW + "changeHat",
         description:
-            "Switch to another hat. Use it when the next step needs a role, tools or model that the current hat lacks. hatName must be one of the configured hat names.",
+            [
+                "Switch to another hat. Use it when the next step needs a role, tools or model that the current hat lacks. hatName must be one of the configured hat names.",
+                "Available Hats:",
+                ...Object.entries(config.hats).map(([hatName, hat]) => `\t${hatName}: ${hat.wearThisIf}`)
+            ].join("\n"),
         paramsSchema: paramsSchema,
         invoke: async function (params: ChangeHatParams, prevState: Readonly<ControlState<any>>): Promise<ControlState<any>> {
             if (!Object.hasOwn(config.hats, params.hat)) {
@@ -62,7 +66,11 @@ export function generateMarkQuestAsCompleted(paramsSchema: object, config: Confi
     return {
         name: CONTROL_FLOW + "markQuestAsCompleted",
         description:
-            "Mark a quest as completed once every item of its definition of done is met. questName must be one of the configured quest names.",
+            [
+                "Mark a quest as completed once every item of its definition of done is met. questName must be one of the configured quest names.",
+                "Available Quests:",
+                ...Object.entries(config.quests).map(([questName, quest]) => `${questName}: ${quest.description}`)
+            ].join("\n"),
         paramsSchema: paramsSchema,
         invoke: async function (params: MarkQuestAsCompletedParams, prevState: Readonly<ControlState<any>>): Promise<ControlState<any>> {
             const quest = Object.hasOwn(config.quests, params.questName) ? config.quests[params.questName] : undefined

@@ -13,6 +13,23 @@ import { CashierActivityLog, generateBasketItemId, generateChecklistInstruction,
 
 const itemOfSku = (state: Readonly<MartState>, sku: string) => state.availableItems.find((item) => item.sku === sku);
 
+/** How many of the item are in the basket already, over all its lines. */
+const quantityInBasket = (state: Readonly<MartState>, sku: string) =>
+    state.basket.filter((line) => line.sku === sku).reduce((sum, line) => sum + line.quantity, 0);
+
+/** The items the mart sells as a markdown table; the quantity is what is still available, i.e. the stock less what is in the basket. */
+function formatAvailableItems(state: Readonly<MartState>): string {
+    const rows = state.availableItems.map((item) => {
+        const options = Object.entries(item.options).map(([option, choices]) => `${option}: ${choices.join("/")}`).join("; ") || "-";
+        return `| ${item.sku} | ${item.name} | ${item.itemType} | ${options} | ${item.quantity - quantityInBasket(state, item.sku)} |`;
+    });
+    return [
+        "| SKU | Name | Type | Options | Available quantity |",
+        "| --- | --- | --- | --- | --- |",
+        ...rows,
+    ].join("\n");
+}
+
 const basketLine = (state: Readonly<MartState>, basketItemId: string) => state.basket.find((line) => line.id === basketItemId);
 
 const BASKET_ITEM_ID = { type: "string", description: "The id of the basket line, e.g. B1, as shown in basket" };
@@ -24,12 +41,12 @@ const scanItem: Tool<ScanParams, MartState> = {
     description:
         "Scan an item into the basket, with the options the customer chose for it. " +
         "Each option must be one the item offers (see its options in availableItems). " +
-        "Coffee and food are scanned one at a time (quantity 1, one basket line each, since each has its own options); only ordinary items can have a quantity above 1. " +
+        "Coffee and food are scanned one at a time (quantity 1, one basket line each, since each has its own options); only ordinary items can have a quantity above 1. Please careful about the quantity" +
         "The preparation steps of the line are listed in its todoChecklists (false = still to do); the line is 'ready' once every step is done.",
     paramsSchema: {
         type: "object",
         properties: {
-            sku: { type: "string", description: "The SKU of the item, as in availableItems, e.g. CF-LATTE" },
+            sku: { type: "string", description: "The SKU of the item, as in availableItems" },
             quantity: { type: "number", description: "How many to scan (default 1). Only ordinary items can be more than 1; coffee and food must be 1, scan them again for each one." },
             selectedOptions: {
                 type: "object",
@@ -47,7 +64,7 @@ const scanItem: Tool<ScanParams, MartState> = {
         if (item.itemType !== "ordinary" && quantity !== 1) {
             return { status: "failed", reason: `${item.name} is a ${item.itemType} item and is scanned one at a time: use quantity 1 and scan it again for each one (got ${quantity})` };
         }
-        const inBasket = prevState.basket.filter((line) => line.sku === sku).reduce((sum, line) => sum + line.quantity, 0);
+        const inBasket = quantityInBasket(prevState, sku);
         if (inBasket + quantity > item.quantity) {
             return { status: "failed", reason: `Only ${item.quantity} ${item.name} in stock, and ${inBasket} already in the basket` };
         }
@@ -268,6 +285,7 @@ const cashier: HatComposer<MartState> = {
             .join("\n  ") || "nothing yet";
         return [
             "You are the cashier. Your only job is to scan every item the customer asked for into the basket, with the options they chose (scanItem).",
+            `Available items:\n${formatAvailableItems(state)}`,
             "Do not prepare anything as it's not your task! An item does not need to be ready to be in the basket.",
             "Scan each requested item exactly once: never scan again an item already in the basket. But please make sure everything that is mention is scanned",
             `In the basket so far:\n  ${scanned}`,
@@ -320,7 +338,7 @@ const scanAll: Quest<MartState> = {
     suggestedhats: [], // cashier, from recommendedQuestNames
     definitionOfDone: [
         "Every item the customer asked for in their order is in the basket (scanItem), with the options they chose, regardless of whether it is ready yet",
-        "Please ensure that all items are scanned with the right quantity",
+        "Please indicate the quantity as well",
         "It is confirmed with CF_markQuestAsCompleted('scanAll'); scanning another item afterwards clears the confirmation",
     ],
     // the confirmation only counts with something in the basket

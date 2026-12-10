@@ -103,7 +103,7 @@ const getWeatherTool: Tool<{ day: string }, WeatherReportState> = {
 const getEquipmentTool: Tool<{ day: string }, WeatherReportState> = {
     name: "getEquipment",
     description:
-        "Look up the equipment to bring on one day, from that day's weather, and record it in equipmentByDay for that day. " +
+        "Look up the equipment to bring on one day, from that day's weather." +
         "The range must be set first (setRange) and the day must be inside it.",
     paramsSchema: {
         type: "object",
@@ -181,7 +181,7 @@ const logistic: HatComposer<WeatherReportState> = {
                 : "Every listed day has its equipment.",
             state.equipmentConfirmed
                 ? "The equipment list is confirmed."
-                : `Equipment to bring so far: ${summarizeEquipments(state.equipmentByDay).join(", ") || "none"}. Once every listed day has its equipment, confirm the list with the 'prepareEquipment' quest.`,
+                : "Please set quest as done for 'prepareEquipment'",
         ].join("\n");
     },
     toolNames: [getEquipmentTool.name],
